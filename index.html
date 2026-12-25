@@ -552,7 +552,7 @@
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Inicio Turno (Martes)</label>
-                <input id="ru-semana-inicio" type="date" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white" />
+                <input id="ru-semana-inicio" type="date" onchange="renderRuMonthlyTotals()" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white" />
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Totalizador Inicial (Martes)</label>
@@ -576,6 +576,33 @@
               <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
                 <div class="text-[10px] font-bold text-gray-600 uppercase">Cuadre (Dif. - Anotado)</div>
                 <div id="ru-cuadre" class="text-base font-black text-gray-700">0 L</div>
+              </div>
+            </div>
+
+            <!-- Resumen Mensual por Empresa (RU / Cosayach / García) -->
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold text-vino uppercase flex items-center gap-1.5">
+                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i> Resumen Mensual de Combustible por Empresa
+                </span>
+                <div class="flex items-center gap-2">
+                  <input id="ru-summary-month" type="month" onchange="renderRuMonthlyTotals()" class="text-[11px] border border-gray-300 rounded-lg px-2 py-1 font-semibold bg-white" />
+                  <button type="button" onclick="loadRuMonthlyFromCloud()" class="px-2.5 py-1 rounded-lg bg-vino/10 hover:bg-vino/20 text-vino text-[11px] font-bold">Actualizar</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-white border border-sky-200 rounded-xl p-2.5 shadow-sm">
+                  <div class="text-[10px] font-bold text-sky-700 uppercase">Total Mes — RU</div>
+                  <div id="ru-month-total-ru" class="text-base font-black text-sky-800">0.0 L</div>
+                </div>
+                <div class="bg-white border border-vino/30 rounded-xl p-2.5 shadow-sm">
+                  <div class="text-[10px] font-bold text-vino uppercase">Total Mes — Cosayach</div>
+                  <div id="ru-month-total-cosayach" class="text-base font-black text-vino">0.0 L</div>
+                </div>
+                <div class="bg-white border border-amber-200 rounded-xl p-2.5 shadow-sm">
+                  <div class="text-[10px] font-bold text-amber-700 uppercase">Total Mes — García</div>
+                  <div id="ru-month-total-garcia" class="text-base font-black text-amber-800">0.0 L</div>
+                </div>
               </div>
             </div>
 
@@ -754,6 +781,7 @@
     let activeTab = 'EB0';
     let currentUser = null;
     let remoteSummaryRecords = [];
+    let remoteRuRecords = [];
 
     window.addEventListener('DOMContentLoaded', () => {
       registerServiceWorker();
@@ -970,7 +998,7 @@
       });
     }
 
-function loadRuSupervisorsSelect() {
+    function loadRuSupervisorsSelect() {
       const sel = document.getElementById('ru-supervisor');
       if (!sel) return;
       const sups = getUsers()
@@ -1077,6 +1105,8 @@ function loadRuSupervisorsSelect() {
       document.querySelectorAll('.fecha-field').forEach(inp => inp.value = today);
       const ruStart = document.getElementById('ru-semana-inicio');
       if (ruStart) ruStart.value = today;
+      const ruMonth = document.getElementById('ru-summary-month');
+      if (ruMonth) ruMonth.value = today.slice(0, 7);
     }
 
     function switchTab(tab) {
@@ -1111,6 +1141,7 @@ function loadRuSupervisorsSelect() {
         progWrap.classList.add('hidden');
         histBtn.classList.add('hidden');
         renderRuCatalogs();
+        loadRuMonthlyFromCloud();
       } else {
         document.getElementById(`form-${tab}`).classList.remove('hidden');
         progWrap.classList.remove('hidden');
@@ -1711,12 +1742,17 @@ function loadRuSupervisorsSelect() {
     function addRuRow(dayIdx) {
       const wrap = document.getElementById(`ru-day-rows-${dayIdx}`);
       const row = document.createElement('div');
-      row.className = 'ru-item-row grid grid-cols-2 sm:grid-cols-4 gap-1.5';
+      row.className = 'ru-item-row grid grid-cols-2 sm:grid-cols-5 gap-1.5';
       row.dataset.dia = RU_DAYS[dayIdx];
       row.innerHTML = `
         <select onchange="onRuEquipoChange(this)" class="ru-equipo border border-gray-300 rounded px-2 py-1.5 text-xs bg-white font-semibold">${buildRuEquipoOptions()}</select>
+        <select onchange="calcRuTotals(); renderRuMonthlyTotals();" class="ru-empresa border border-gray-300 rounded px-2 py-1.5 text-xs bg-white font-bold text-vino">
+          <option value="RU">RU</option>
+          <option value="Cosayach">Cosayach</option>
+          <option value="García">García</option>
+        </select>
         <input type="text" readonly placeholder="Patente (auto)" class="ru-patente border border-gray-300 rounded px-2 py-1.5 text-xs uppercase font-mono bg-gray-100 text-vino font-bold" />
-        <input type="number" step="any" oninput="calcRuTotals()" placeholder="Litros cargados" class="ru-litros border border-gray-300 rounded px-2 py-1.5 text-xs" />
+        <input type="number" step="any" oninput="calcRuTotals(); renderRuMonthlyTotals();" placeholder="Litros cargados" class="ru-litros border border-gray-300 rounded px-2 py-1.5 text-xs" />
         <select class="ru-resp border border-gray-300 rounded px-2 py-1.5 text-xs bg-white">${buildRuTecnicoOptions()}</select>
       `;
       wrap.appendChild(row);
@@ -1733,15 +1769,64 @@ function loadRuSupervisorsSelect() {
       document.getElementById('ru-cuadre').textContent = `${(diff - sum).toFixed(1)} L`;
     }
 
+    async function loadRuMonthlyFromCloud() {
+      const mInput = document.getElementById('ru-summary-month');
+      if (mInput && !mInput.value) {
+        mInput.value = getTodayStr().slice(0, 7);
+      }
+      const url = getSheetsUrl();
+      if (url && navigator.onLine) {
+        try {
+          const resp = await fetch(`${url}?action=summary&month=${encodeURIComponent(mInput ? mInput.value : '')}`);
+          const json = await resp.json();
+          if (json.status === 'ok' && Array.isArray(json.ru)) {
+            remoteRuRecords = json.ru;
+          }
+        } catch {}
+      }
+      renderRuMonthlyTotals();
+    }
+
+    function renderRuMonthlyTotals() {
+      const month = (document.getElementById('ru-summary-month')?.value) || getTodayStr().slice(0, 7);
+      const totals = { 'RU': 0, 'Cosayach': 0, 'García': 0 };
+
+      // 1. Sumar lo ya guardado en Google Sheets para ese mes
+      remoteRuRecords.forEach(r => {
+        const fechaRef = String(r.semana_inicio || r.fecha_envio || '').slice(0, 7);
+        if (fechaRef === month) {
+          const emp = String(r.empresa || 'RU').trim();
+          const lts = parseFloat(r.litros) || 0;
+          if (emp in totals) totals[emp] += lts;
+          else totals['RU'] += lts;
+        }
+      });
+
+      // 2. Sumar lo que están digitando en pantalla (si corresponde al mismo mes)
+      const activeWeekMonth = (document.getElementById('ru-semana-inicio')?.value || '').slice(0, 7);
+      if (activeWeekMonth === month) {
+        document.querySelectorAll('.ru-item-row').forEach(row => {
+          const emp = row.querySelector('.ru-empresa')?.value || 'RU';
+          const lts = parseFloat(row.querySelector('.ru-litros')?.value) || 0;
+          if (emp in totals) totals[emp] += lts;
+        });
+      }
+
+      document.getElementById('ru-month-total-ru').textContent = `${totals['RU'].toFixed(1)} L`;
+      document.getElementById('ru-month-total-cosayach').textContent = `${totals['Cosayach'].toFixed(1)} L`;
+      document.getElementById('ru-month-total-garcia').textContent = `${totals['García'].toFixed(1)} L`;
+    }
+
     async function saveRuReport() {
       const items = [];
       document.querySelectorAll('.ru-item-row').forEach(r => {
         const equipo = r.querySelector('.ru-equipo').value.trim();
+        const empresa = r.querySelector('.ru-empresa').value;
         const patente = r.querySelector('.ru-patente').value.trim().toUpperCase();
         const litros = r.querySelector('.ru-litros').value.trim();
         const resp = r.querySelector('.ru-resp').value.trim();
         if (equipo || patente || litros || resp) {
-          items.push({ dia: r.dataset.dia, equipo, patente, litros, responsable_carga: resp });
+          items.push({ dia: r.dataset.dia, equipo, empresa, patente, litros, responsable_carga: resp });
         }
       });
 
@@ -1795,6 +1880,7 @@ function loadRuSupervisorsSelect() {
         const json = await resp.json();
         if (json.status === 'ok') {
           remoteSummaryRecords = json.records || [];
+          if (Array.isArray(json.ru)) remoteRuRecords = json.ru;
           if (Array.isArray(json.users) && json.users.length > 0) {
             localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(dedupeUsers(json.users)));
             loadUsersIntoLogin();
