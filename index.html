@@ -906,23 +906,34 @@
       }
     }
 
+    function dedupeUsers(list) {
+      const seen = new Set();
+      return (Array.isArray(list) ? list : []).filter(u => {
+        const key = String(u.name || u.id || '').trim().toLowerCase();
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     function getUsers() {
       try {
         const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.users));
-        if (Array.isArray(stored) && stored.length) return stored;
+        if (Array.isArray(stored) && stored.length) return dedupeUsers(stored);
       } catch {}
       return DEFAULT_USERS;
     }
 
     function saveUsers(users) {
-      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+      const clean = dedupeUsers(users);
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(clean));
       const url = getSheetsUrl();
       if (url && navigator.onLine) {
         fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'save_users', users })
+          body: JSON.stringify({ action: 'save_users', users: clean })
         }).catch(() => {});
       }
     }
@@ -934,7 +945,7 @@
         const resp = await fetch(`${url}?action=users`);
         const json = await resp.json();
         if (json.status === 'ok' && Array.isArray(json.users) && json.users.length > 0) {
-          localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(json.users));
+          localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(dedupeUsers(json.users)));
           loadUsersIntoLogin();
           loadRuSupervisorsSelect();
           if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'jefatura')) {
@@ -1091,7 +1102,6 @@
         progWrap.classList.add('hidden');
         histBtn.classList.add('hidden');
         renderAdminSettingsUI();
-        loadUsersFromCloud();
         renderUsersTable();
         renderComplianceMatrix();
       } else if (tab === 'RU') {
@@ -1784,7 +1794,7 @@
         if (json.status === 'ok') {
           remoteSummaryRecords = json.records || [];
           if (Array.isArray(json.users) && json.users.length > 0) {
-            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(json.users));
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(dedupeUsers(json.users)));
             loadUsersIntoLogin();
             loadRuSupervisorsSelect();
             renderUsersTable();
