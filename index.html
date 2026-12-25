@@ -723,6 +723,7 @@
       initRuCalendar();
       loadRuSupervisorsSelect();
       loadUsersIntoLogin();
+      loadUsersFromCloud();
       checkExistingSession();
       setupEventListeners();
       updateNetworkUI();
@@ -774,6 +775,7 @@
       updateNetworkUI();
       showToast('📶 Señal recuperada. Sincronizando registros pendientes...', 'info');
       syncPendingQueue();
+      loadUsersFromCloud();
     });
     window.addEventListener('offline', updateNetworkUI);
 
@@ -795,6 +797,26 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'save_users', users })
         }).catch(() => {});
+      }
+    }
+
+    async function loadUsersFromCloud() {
+      const url = getSheetsUrl();
+      if (!url || !navigator.onLine) return;
+      try {
+        const resp = await fetch(`${url}?action=users`);
+        const json = await resp.json();
+        if (json.status === 'ok' && Array.isArray(json.users) && json.users.length > 0) {
+          localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(json.users));
+          loadUsersIntoLogin();
+          loadRuSupervisorsSelect();
+          if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'jefatura')) {
+            renderUsersTable();
+            renderComplianceMatrix();
+          }
+        }
+      } catch (err) {
+        console.warn('No se pudieron cargar usuarios desde la nube:', err);
       }
     }
 
@@ -929,6 +951,7 @@
         document.getElementById('panel-JEFATURA').classList.remove('hidden');
         progWrap.classList.add('hidden');
         histBtn.classList.add('hidden');
+        loadUsersFromCloud();
         renderUsersTable();
         renderComplianceMatrix();
       } else if (tab === 'RU') {
@@ -1596,6 +1619,12 @@
         const json = await resp.json();
         if (json.status === 'ok') {
           remoteSummaryRecords = json.records || [];
+          if (Array.isArray(json.users) && json.users.length > 0) {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(json.users));
+            loadUsersIntoLogin();
+            loadRuSupervisorsSelect();
+            renderUsersTable();
+          }
           renderComplianceMatrix();
         }
       } catch {
