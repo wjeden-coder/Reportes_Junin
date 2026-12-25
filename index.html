@@ -480,6 +480,40 @@
               </div>
             </div>
 
+            <!-- Gestión rápida RU: Equipos/Patentes y Técnicos a cargo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Catálogo de Equipos y Patentes -->
+              <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
+                <button type="button" onclick="toggleRuBox('ru-equipos-box')" class="w-full px-3 py-2 bg-vino/10 text-vino font-bold text-xs flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Mis Equipos y Patentes</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <div id="ru-equipos-box" class="hidden p-3 space-y-2">
+                  <div class="flex gap-1.5">
+                    <input id="ru-new-equipo" type="text" placeholder="Equipo (ej. Camión pluma)" class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
+                    <input id="ru-new-patente" type="text" placeholder="Patente" class="w-28 border border-gray-300 rounded-lg px-2 py-1.5 text-xs uppercase bg-white" />
+                    <button type="button" onclick="addRuEquipo()" class="px-3 py-1.5 rounded-lg bg-vino hover:bg-vino-dark text-white font-bold text-xs">+</button>
+                  </div>
+                  <div id="ru-equipos-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+                </div>
+              </div>
+
+              <!-- Catálogo de Técnicos a cargo -->
+              <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
+                <button type="button" onclick="toggleRuBox('ru-tecnicos-box')" class="w-full px-3 py-2 bg-vino/10 text-vino font-bold text-xs flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><i data-lucide="hard-hat" class="w-3.5 h-3.5"></i> Mis Técnicos a Cargo</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <div id="ru-tecnicos-box" class="hidden p-3 space-y-2">
+                  <div class="flex gap-1.5">
+                    <input id="ru-new-tecnico" type="text" placeholder="Nombre del técnico" class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-xs bg-white" />
+                    <button type="button" onclick="addRuTecnico()" class="px-3 py-1.5 rounded-lg bg-vino hover:bg-vino-dark text-white font-bold text-xs">+</button>
+                  </div>
+                  <div id="ru-tecnicos-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- Calendario editable Martes a Lunes -->
             <div id="ru-days-container" class="space-y-2.5"></div>
 
@@ -581,7 +615,9 @@
       session: 'pj_session_v2',
       records: 'pj_records_v2',
       pendingQueue: 'pj_pending_queue_v1',
-      sheetsUrl: 'sheets_url'
+      sheetsUrl: 'sheets_url',
+      ruEquipos: 'pj_ru_equipos_v1',
+      ruTecnicos: 'pj_ru_tecnicos_v1'
     };
 
     const DEFAULT_USERS = [
@@ -809,6 +845,7 @@
       } else if (tab === 'RU') {
         document.getElementById('panel-RU').classList.remove('hidden');
         progWrap.classList.add('hidden');
+        renderRuCatalogs();
       } else {
         document.getElementById(`form-${tab}`).classList.remove('hidden');
         progWrap.classList.remove('hidden');
@@ -981,6 +1018,135 @@
       renderComplianceMatrix();
     }
 
+    // -------- Catálogos RU (Equipos/Patentes y Técnicos a cargo) --------
+    function toggleRuBox(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function getRuEquipos() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.ruEquipos));
+        if (Array.isArray(list)) return list;
+      } catch {}
+      return [];
+    }
+    function saveRuEquipos(list) {
+      localStorage.setItem(STORAGE_KEYS.ruEquipos, JSON.stringify(list));
+    }
+
+    function getRuTecnicos() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.ruTecnicos));
+        if (Array.isArray(list)) return list;
+      } catch {}
+      return [];
+    }
+    function saveRuTecnicos(list) {
+      localStorage.setItem(STORAGE_KEYS.ruTecnicos, JSON.stringify(list));
+    }
+
+    function addRuEquipo() {
+      const eq = document.getElementById('ru-new-equipo').value.trim();
+      const pat = document.getElementById('ru-new-patente').value.trim().toUpperCase();
+      if (!eq || !pat) { showToast('Ingresa nombre del equipo y patente.', 'warning'); return; }
+      const list = getRuEquipos();
+      list.push({ id: 'eq_' + Date.now(), equipo: eq, patente: pat });
+      saveRuEquipos(list);
+      document.getElementById('ru-new-equipo').value = '';
+      document.getElementById('ru-new-patente').value = '';
+      renderRuCatalogs();
+      refreshAllRuRowSelects();
+      showToast(`Equipo ${eq} (${pat}) agregado.`, 'success');
+    }
+
+    function deleteRuEquipo(id) {
+      saveRuEquipos(getRuEquipos().filter(e => e.id !== id));
+      renderRuCatalogs();
+      refreshAllRuRowSelects();
+    }
+
+    function addRuTecnico() {
+      const nom = document.getElementById('ru-new-tecnico').value.trim();
+      if (!nom) { showToast('Ingresa el nombre del técnico.', 'warning'); return; }
+      const list = getRuTecnicos();
+      list.push({ id: 'tec_' + Date.now(), nombre: nom });
+      saveRuTecnicos(list);
+      document.getElementById('ru-new-tecnico').value = '';
+      renderRuCatalogs();
+      refreshAllRuRowSelects();
+      showToast(`Técnico ${nom} agregado.`, 'success');
+    }
+
+    function deleteRuTecnico(id) {
+      saveRuTecnicos(getRuTecnicos().filter(t => t.id !== id));
+      renderRuCatalogs();
+      refreshAllRuRowSelects();
+    }
+
+    function renderRuCatalogs() {
+      const eqList = document.getElementById('ru-equipos-list');
+      if (eqList) {
+        const equipos = getRuEquipos();
+        eqList.innerHTML = equipos.length
+          ? equipos.map(e => `
+              <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-gray-200">
+                <span><b>${e.equipo}</b> — <span class="font-mono text-vino">${e.patente}</span></span>
+                <button type="button" onclick="deleteRuEquipo('${e.id}')" class="text-red-600 font-bold hover:underline text-[11px]">Borrar</button>
+              </div>
+            `).join('')
+          : '<div class="text-[11px] text-gray-400 italic text-center py-1">Sin equipos registrados aún.</div>';
+      }
+
+      const tecList = document.getElementById('ru-tecnicos-list');
+      if (tecList) {
+        const tecnicos = getRuTecnicos();
+        tecList.innerHTML = tecnicos.length
+          ? tecnicos.map(t => `
+              <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded border border-gray-200">
+                <span class="font-semibold">${t.nombre}</span>
+                <button type="button" onclick="deleteRuTecnico('${t.id}')" class="text-red-600 font-bold hover:underline text-[11px]">Borrar</button>
+              </div>
+            `).join('')
+          : '<div class="text-[11px] text-gray-400 italic text-center py-1">Sin técnicos registrados aún.</div>';
+      }
+    }
+
+    function buildRuEquipoOptions(selectedVal = '') {
+      const equipos = getRuEquipos();
+      return '<option value="">Seleccionar equipo...</option>' +
+        equipos.map(e => `<option value="${e.equipo}" data-patente="${e.patente}" ${e.equipo === selectedVal ? 'selected' : ''}>${e.equipo}</option>`).join('');
+    }
+
+    function buildRuTecnicoOptions(selectedVal = '') {
+      const tecnicos = getRuTecnicos();
+      return '<option value="">Quién cargó...</option>' +
+        tecnicos.map(t => `<option value="${t.nombre}" ${t.nombre === selectedVal ? 'selected' : ''}>${t.nombre}</option>`).join('');
+    }
+
+    function onRuEquipoChange(selectEl) {
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const patInput = selectEl.closest('.ru-item-row').querySelector('.ru-patente');
+      if (patInput) {
+        patInput.value = (opt && opt.dataset.patente) ? opt.dataset.patente : '';
+      }
+    }
+
+    function refreshAllRuRowSelects() {
+      document.querySelectorAll('.ru-item-row').forEach(row => {
+        const eqSel = row.querySelector('.ru-equipo');
+        const tecSel = row.querySelector('.ru-resp');
+        if (eqSel) {
+          const prevEq = eqSel.value;
+          eqSel.innerHTML = buildRuEquipoOptions(prevEq);
+        }
+        if (tecSel) {
+          const prevTec = tecSel.value;
+          tecSel.innerHTML = buildRuTecnicoOptions(prevTec);
+        }
+      });
+    }
+
     function initRuCalendar() {
       const container = document.getElementById('ru-days-container');
       container.innerHTML = RU_DAYS.map((dia, idx) => `
@@ -993,6 +1159,7 @@
         </div>
       `).join('');
       RU_DAYS.forEach((_, idx) => addRuRow(idx));
+      renderRuCatalogs();
     }
 
     function addRuRow(dayIdx) {
@@ -1001,10 +1168,10 @@
       row.className = 'ru-item-row grid grid-cols-2 sm:grid-cols-4 gap-1.5';
       row.dataset.dia = RU_DAYS[dayIdx];
       row.innerHTML = `
-        <input type="text" placeholder="Equipo (ej. Camión pluma)" class="ru-equipo border border-gray-300 rounded px-2 py-1.5 text-xs" />
-        <input type="text" placeholder="Patente" class="ru-patente border border-gray-300 rounded px-2 py-1.5 text-xs uppercase" />
+        <select onchange="onRuEquipoChange(this)" class="ru-equipo border border-gray-300 rounded px-2 py-1.5 text-xs bg-white font-semibold">${buildRuEquipoOptions()}</select>
+        <input type="text" readonly placeholder="Patente (auto)" class="ru-patente border border-gray-300 rounded px-2 py-1.5 text-xs uppercase font-mono bg-gray-100 text-vino font-bold" />
         <input type="number" step="any" oninput="calcRuTotals()" placeholder="Litros cargados" class="ru-litros border border-gray-300 rounded px-2 py-1.5 text-xs" />
-        <input type="text" placeholder="Nombre quien cargó" class="ru-resp border border-gray-300 rounded px-2 py-1.5 text-xs" />
+        <select class="ru-resp border border-gray-300 rounded px-2 py-1.5 text-xs bg-white">${buildRuTecnicoOptions()}</select>
       `;
       wrap.appendChild(row);
     }
@@ -1129,7 +1296,7 @@
       if (!tbody) return;
       const isAdmin = currentUser && currentUser.role === 'admin';
       const isJefe = currentUser && currentUser.role === 'jefatura';
-      tbody.innerHTML = getUsers().map(u => {
+      tbody.innerHTML = getUsers().map((u, idx, arr) => {
         const canEdit = isAdmin || (isJefe && (u.role === 'tecnico' || u.role === 'contratista'));
         const canDelete = isAdmin
           ? u.id !== 'admin'
@@ -1141,12 +1308,28 @@
             <td class="px-3 py-2 font-mono text-gray-600">${canEdit ? u.pass : '••••••'}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${u.active ? 'Activo' : 'Inactivo'}</span></td>
             <td class="px-3 py-2 text-right space-x-2">
+              ${isAdmin ? `
+                <button onclick="moveUser(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30">↑</button>
+                <button onclick="moveUser(${idx}, 1)" ${idx === arr.length - 1 ? 'disabled' : ''} title="Bajar" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30">↓</button>
+              ` : ''}
               ${canEdit ? `<button onclick="editUserPass('${u.id}')" class="text-[11px] font-bold text-vino hover:underline">Cambiar clave</button>` : ''}
               ${canDelete ? `<button onclick="deleteUser('${u.id}')" class="text-[11px] font-bold text-red-600 hover:underline">Eliminar</button>` : ''}
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function moveUser(index, direction) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const users = getUsers();
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= users.length) return;
+      [users[index], users[targetIndex]] = [users[targetIndex], users[index]];
+      saveUsers(users);
+      renderUsersTable();
+      loadUsersIntoLogin();
+      showToast('Orden de usuarios actualizado.', 'success');
     }
 
     function editUserPass(id) {
