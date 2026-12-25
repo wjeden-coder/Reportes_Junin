@@ -98,8 +98,9 @@
 </head>
 <body class="text-gray-800 antialiased min-h-screen flex flex-col">
 
-  <!-- TOAST -->
+  <!-- TOAST (Ubicado abajo para mejor visibilidad en móvil) -->
   <div id="toast-container" class="fixed bottom-6 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
   <!-- MODAL LEYENDA -->
   <div id="modal-leyenda" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade">
@@ -171,7 +172,6 @@
         </button>
       </div>
       <div class="p-4 space-y-4 overflow-y-auto flex-1">
-        <!-- Filtros: Rango meses, Técnico y Métrica -->
         <div class="space-y-2.5 bg-gray-50 p-3 rounded-xl border border-gray-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -192,12 +192,10 @@
           </div>
         </div>
 
-        <!-- Gráfico -->
         <div class="bg-white border border-gray-200 rounded-xl p-3 h-72 relative">
           <canvas id="history-chart-canvas"></canvas>
         </div>
 
-        <!-- Tabla resumen -->
         <div class="overflow-x-auto border border-gray-200 rounded-xl">
           <table id="history-table" class="w-full text-[11px] text-left border-collapse"></table>
         </div>
@@ -281,7 +279,7 @@
       </div>
     </header>
 
-    <main class="max-w-5xl w-full mx-auto px-2 sm:px-4 py-4 flex-1">
+    <main class="max-w-5xl w-full mx-auto px-2 sm:px-4 py-4 flex-1 pb-20">
       <!-- Estado conexión + progreso + botón Historial/Gráficos -->
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] px-1">
         <div id="network-indicator" class="font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
@@ -321,10 +319,18 @@
             </div>
             <div class="sheet-band-vino">CAPTACIÓN</div>
             <div class="grid grid-cols-12 border-b border-gray-300">
-              <div class="col-span-5 p-3 border-r border-gray-300 flex flex-col justify-center gap-2.5">
-                <div class="flex items-center gap-2"><span class="sheet-label w-20 text-right">Corriente</span><input name="cap_corriente" type="number" step="any" class="sheet-cell-input w-24" /><span class="text-[11px] font-semibold">Amp</span></div>
-                <div class="flex items-center gap-2"><span class="sheet-label w-20 text-right">T° VDF</span><input name="cap_t_vdf" type="number" step="any" class="sheet-cell-input w-24" /><span class="text-[11px] font-semibold">°C</span></div>
-                <div class="flex items-center gap-2"><span class="sheet-label w-20 text-right">Frecuencia</span><input name="cap_hz" type="number" step="any" class="sheet-cell-input w-24" /><span class="text-[11px] font-semibold">Hz</span></div>
+              <div class="col-span-5 p-2 border-r border-gray-300 flex flex-col justify-center">
+                <table class="sheet-table">
+                  <thead>
+                    <tr><th class="text-left">CAPTACIÓN / VDF</th><th>1er Ctrl</th><th>2do Ctrl</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="font-semibold">Corriente (Amp)</td><td><input name="eb0_corriente_1" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td><td><input name="eb0_corriente_2" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td></tr>
+                    <tr><td class="font-semibold">T° Sala (°C)</td><td><input name="eb0_t_sala_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb0_t_sala_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                    <tr><td class="font-semibold">T° VDF (°C)</td><td><input name="eb0_t_vdf_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb0_t_vdf_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                    <tr><td class="font-semibold">Frecuencia (Hz)</td><td><input name="eb0_hz_1" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td><td><input name="eb0_hz_2" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td></tr>
+                  </tbody>
+                </table>
               </div>
               <div class="col-span-7 p-2">
                 <table class="sheet-table">
@@ -401,6 +407,18 @@
                 <div class="flex items-center gap-1.5"><span class="text-[10px] font-bold uppercase text-gray-700">Fecha:</span><input name="fecha" type="date" class="sheet-cell-input fecha-field font-semibold" required /></div>
               </div>
             </div>
+            <div class="sheet-band">CONDICIONES SALA Y VDF — EB1</div>
+            <table class="sheet-table">
+              <thead>
+                <tr><th class="w-56 text-left">PARÁMETRO</th><th>1er Control</th><th>2do Control</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="sheet-label">Corriente (Amp)</td><td><input name="eb1_corriente_1" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td><td><input name="eb1_corriente_2" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td></tr>
+                <tr><td class="sheet-label">T° Sala Interna (°C)</td><td><input name="eb1_t_sala_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb1_t_sala_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                <tr><td class="sheet-label">T° VDF (°C)</td><td><input name="eb1_t_vdf_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb1_t_vdf_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                <tr><td class="sheet-label">Frecuencia Variador (Hz)</td><td><input name="eb1_hz_1" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td><td><input name="eb1_hz_2" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td></tr>
+              </tbody>
+            </table>
             <div class="sheet-band-vino">TK Eb-1</div>
             <table class="sheet-table">
               <thead><tr><th class="w-56 text-left">PARÁMETRO</th><th>V-9 Entrada</th><th>V-13 Rebalse</th><th>V-11 By-pass</th><th>V-10 Salida</th></tr></thead>
@@ -472,6 +490,18 @@
                 <div class="flex items-center gap-1.5"><span class="text-[10px] font-bold uppercase text-gray-700">Fecha:</span><input name="fecha" type="date" class="sheet-cell-input fecha-field font-semibold" required /></div>
               </div>
             </div>
+            <div class="sheet-band">CONDICIONES SALA Y VDF — EB2</div>
+            <table class="sheet-table">
+              <thead>
+                <tr><th class="w-56 text-left">PARÁMETRO</th><th>1er Control</th><th>2do Control</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="sheet-label">Corriente (Amp)</td><td><input name="eb2_corriente_1" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td><td><input name="eb2_corriente_2" type="number" step="any" class="sheet-cell-input" placeholder="Amp" /></td></tr>
+                <tr><td class="sheet-label">T° Sala Interna (°C)</td><td><input name="eb2_t_sala_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb2_t_sala_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                <tr><td class="sheet-label">T° VDF (°C)</td><td><input name="eb2_t_vdf_1" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td><td><input name="eb2_t_vdf_2" type="number" step="any" class="sheet-cell-input" placeholder="°C" /></td></tr>
+                <tr><td class="sheet-label">Frecuencia Variador (Hz)</td><td><input name="eb2_hz_1" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td><td><input name="eb2_hz_2" type="number" step="any" class="sheet-cell-input" placeholder="Hz" /></td></tr>
+              </tbody>
+            </table>
             <div class="sheet-band-vino">TK Eb-2</div>
             <table class="sheet-table">
               <thead><tr><th class="w-56 text-left">PARÁMETRO</th><th>V-16</th><th>V-19</th><th>V-18</th><th>V-17</th></tr></thead>
@@ -550,7 +580,6 @@
               </div>
             </div>
 
-            <!-- Resumen automático -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
               <div class="bg-vino-soft border border-vino/20 rounded-xl p-2.5">
                 <div class="text-[10px] font-bold text-gray-600 uppercase">Diferencia Totalizador</div>
@@ -566,7 +595,6 @@
               </div>
             </div>
 
-            <!-- Gestión rápida RU: Equipos/Patentes y Técnicos a cargo -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
                 <button type="button" onclick="toggleRuBox('ru-equipos-box')" class="w-full px-3 py-2 bg-vino/10 text-vino font-bold text-xs flex items-center justify-between">
@@ -597,7 +625,6 @@
               </div>
             </div>
 
-            <!-- Calendario editable Martes a Lunes -->
             <div id="ru-days-container" class="space-y-2.5"></div>
 
             <button type="button" onclick="saveRuReport()" class="w-full py-3.5 rounded-2xl bg-vino hover:bg-vino-dark text-white font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 transition">
@@ -852,6 +879,10 @@
       } catch {}
     }
 
+    function isManagerRole() {
+      return currentUser && (currentUser.role === 'admin' || currentUser.role === 'jefatura');
+    }
+
     function enterApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
@@ -860,7 +891,7 @@
 
       document.querySelectorAll('.operador-field').forEach(inp => inp.value = currentUser.name);
 
-      const isManager = currentUser.role === 'jefatura' || currentUser.role === 'admin';
+      const isManager = isManagerRole();
       const isRU = currentUser.role === 'contratista';
 
       document.querySelectorAll('.station-tab').forEach(t => t.classList.toggle('hidden', isRU));
@@ -1093,37 +1124,56 @@
     function setFormReadOnly(station, isReadOnly) {
       const form = document.getElementById(`form-${station}`);
       if (!form) return;
+      // Admin y Jefe de Turno SIEMPRE pueden editar cualquier fecha
+      const effectiveReadOnly = isManagerRole() ? false : isReadOnly;
+
       form.querySelectorAll('input[name], select[name]').forEach(el => {
         if (el.name === 'fecha' || el.name === 'turno' || el.name === 'operador') return;
-        if (el.tagName === 'SELECT') el.disabled = isReadOnly;
-        else el.readOnly = isReadOnly;
-        el.classList.toggle('bg-gray-100', isReadOnly);
+        if (el.tagName === 'SELECT') el.disabled = effectiveReadOnly;
+        else el.readOnly = effectiveReadOnly;
+        el.classList.toggle('bg-gray-100', effectiveReadOnly);
       });
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) {
-        submitBtn.disabled = isReadOnly;
-        submitBtn.classList.toggle('opacity-50', isReadOnly);
-        submitBtn.classList.toggle('cursor-not-allowed', isReadOnly);
-        submitBtn.innerHTML = isReadOnly
-          ? '<i data-lucide="lock" class="w-4 h-4"></i> Registro de fecha pasada (Solo lectura)'
-          : `<i data-lucide="send" class="w-4 h-4"></i> Guardar y enviar / Actualizar ${station}`;
+        submitBtn.disabled = effectiveReadOnly;
+        submitBtn.classList.toggle('opacity-50', effectiveReadOnly);
+        submitBtn.classList.toggle('cursor-not-allowed', effectiveReadOnly);
+        if (effectiveReadOnly) {
+          submitBtn.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i> Registro de fecha pasada (Solo lectura)';
+        } else if (isPastDate(form.querySelector('[name="fecha"]').value) && isManagerRole()) {
+          submitBtn.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4"></i> Guardar corrección (${station} — Modo Jefatura/Admin)`;
+        } else {
+          submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Guardar y enviar / Actualizar ${station}`;
+        }
         lucide.createIcons();
       }
+    }
+
+    function isPastDate(fechaStr) {
+      return Boolean(fechaStr) && fechaStr < getTodayStr();
     }
 
     function fillFormWithRecord(station, record) {
       const form = document.getElementById(`form-${station}`);
       if (!form) return;
       form.querySelectorAll('input[name], select[name]').forEach(el => {
-        if (el.name === 'fecha' || el.name === 'turno' || el.name === 'operador') return;
+        if (el.name === 'fecha' || el.name === 'turno') return;
+        if (el.name === 'operador') {
+          el.value = currentUser ? currentUser.name : '';
+          return;
+        }
         el.value = '';
       });
       if (record) {
         Object.entries(record).forEach(([k, v]) => {
-          if (k === 'fecha' || k === 'turno' || k === 'operador') return;
+          if (k === 'fecha' || k === 'turno') return;
           const el = form.querySelector(`[name="${k}"]`);
-          if (el && v !== null && v !== undefined) el.value = v;
+          if (el && v !== null && v !== undefined && v !== '') el.value = v;
         });
+        const opInput = form.querySelector('[name="operador"]');
+        if (opInput && record.operador) {
+          opInput.value = record.operador;
+        }
       }
       updateFormProgress(station);
     }
@@ -1151,8 +1201,16 @@
           const json = await resp.json();
           if (json.status === 'ok' && json.record) {
             fillFormWithRecord(station, json.record);
-            if (isPast) showToast(`Mostrando registro del ${fecha} (solo lectura).`, 'info');
-            else showToast(`Datos del día ${fecha} cargados. Puedes modificarlos y volver a guardar.`, 'info');
+            const autor = json.record.operador || 'Sin registro de técnico';
+            if (isPast && !isManagerRole()) {
+              showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor} (Solo lectura)`, 'info');
+            } else if (isPast && isManagerRole()) {
+              showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor} (Puedes editar como ${currentUser.role})`, 'info');
+            } else {
+              showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor}. Puedes modificarlo.`, 'info');
+            }
+          } else if (isPast) {
+            showToast(`Sin registro guardado en ${station} para el ${fecha} (${turno}).`, 'warning');
           }
         } catch {}
       }
@@ -1163,18 +1221,26 @@
       const form = e.target;
       const fd = new FormData(form);
       const fechaSel = fd.get('fecha') || getTodayStr();
-      if (fechaSel < getTodayStr()) {
+
+      if (fechaSel < getTodayStr() && !isManagerRole()) {
         showToast('No puedes modificar registros de fechas pasadas.', 'error');
         return;
       }
 
-      const now = new Date();
       const pct = calculateFormProgress(form);
+      if (pct < 80) {
+        showToast(`⚠️ Debes completar al menos el 80% de ${station} para poder enviar (actual: ${pct}%).`, 'error');
+        return;
+      }
+
+      const now = new Date();
+      const opVal = (form.querySelector('[name="operador"]')?.value || '').trim();
       const registro = {
         estacion: station,
         fecha: fechaSel,
         hora_envio: now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
-        operador: currentUser ? currentUser.name : (fd.get('operador') || ''),
+        operador: opVal || (currentUser ? currentUser.name : ''),
+        modificado_por: currentUser ? currentUser.name : '',
         turno: fd.get('turno') || 'Día',
         porcentaje_llenado: pct
       };
@@ -1401,7 +1467,7 @@
         `<tbody>${filtered.slice().reverse().map(r => `<tr><td class="border p-1.5">${String(r.fecha || '').slice(0, 10)}</td><td class="border p-1.5">${r.turno || ''}</td><td class="border p-1.5 font-semibold">${r.operador || ''}</td>${cols.map(c => { const v = c.get(r); return `<td class="border p-1.5 text-center">${v !== null && v !== undefined ? v : '-'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
     }
 
-    // -------- Catálogos RU (Equipos/Patentes y Técnicos a cargo) --------
+    // -------- Catálogos RU --------
     function toggleRuBox(id) {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden');
