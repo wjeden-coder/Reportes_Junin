@@ -970,15 +970,17 @@
       });
     }
 
-    function loadRuSupervisorsSelect() {
+function loadRuSupervisorsSelect() {
       const sel = document.getElementById('ru-supervisor');
       if (!sel) return;
-      const customSups = getUsers()
+      const sups = getUsers()
         .filter(u => u.active && u.role === 'contratista' && u.id !== 'ru')
         .map(u => u.name);
-      const defaults = ['Brian González', 'Michael González'];
-      const merged = Array.from(new Set([...defaults, ...customSups]));
-      sel.innerHTML = merged.map(n => `<option value="${n}">${n}</option>`).join('');
+      if (sups.length === 0) {
+        sel.innerHTML = '<option value="">Sin supervisores RU registrados</option>';
+      } else {
+        sel.innerHTML = sups.map(n => `<option value="${n}">${n}</option>`).join('');
+      }
     }
 
     function checkExistingSession() {
