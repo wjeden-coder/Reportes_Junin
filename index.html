@@ -18,6 +18,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js para gráficos históricos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -157,6 +159,53 @@
     </div>
   </div>
 
+  <!-- MODAL HISTORIAL Y GRÁFICOS (POP-UP) -->
+  <div id="modal-history" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="bg-vino text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 font-bold text-sm">
+          <i data-lucide="line-chart" class="w-4 h-4"></i>
+          <span>Historial y Gráficos — <span id="history-station-title">EB0</span></span>
+        </div>
+        <button onclick="toggleModal('modal-history', false)" class="p-1.5 hover:bg-white/15 rounded-lg transition flex items-center gap-1 text-xs font-bold">
+          <span>Cerrar</span> <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <!-- Filtros: Rango meses, Técnico y Métrica -->
+        <div class="space-y-2.5 bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-gray-500 mb-1">Rango de Historial</div>
+              <div id="history-range-buttons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="text-[10px] text-gray-500 font-semibold italic">
+              * Temperaturas: se grafica el <b>mayor valor</b> entre 1er y 2do control.
+            </div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase text-gray-500 mb-1">Filtrar por Técnico</div>
+            <div id="history-tech-buttons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase text-gray-500 mb-1">Seleccionar Dato a Graficar</div>
+            <div id="history-metric-buttons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Gráfico -->
+        <div class="bg-white border border-gray-200 rounded-xl p-3 h-72 relative">
+          <canvas id="history-chart-canvas"></canvas>
+        </div>
+
+        <!-- Tabla resumen -->
+        <div class="overflow-x-auto border border-gray-200 rounded-xl">
+          <table id="history-table" class="w-full text-[11px] text-left border-collapse"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- LOGIN -->
   <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-vino-dark via-vino to-[#8E2839] relative">
     <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden animate-fade">
@@ -234,17 +283,22 @@
     </header>
 
     <main class="max-w-5xl w-full mx-auto px-2 sm:px-4 py-4 flex-1">
-      <!-- Estado conexión + progreso -->
+      <!-- Estado conexión + progreso + botón Historial/Gráficos -->
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] px-1">
         <div id="network-indicator" class="font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span> En línea
         </div>
-        <div id="progress-wrapper" class="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1 shadow-sm">
-          <span class="font-bold text-gray-600">Llenado <span id="progress-station-name">EB0</span>:</span>
-          <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div id="progress-bar-fill" class="h-full bg-vino transition-all duration-200" style="width: 0%"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-open-history" type="button" onclick="openHistoryModal()" class="px-3 py-1 rounded-full bg-vino hover:bg-vino-dark text-white font-bold text-[11px] flex items-center gap-1.5 shadow-sm transition">
+            <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> Historial / Gráficos
+          </button>
+          <div id="progress-wrapper" class="flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3 py-1 shadow-sm">
+            <span class="font-bold text-gray-600">Llenado <span id="progress-station-name">EB0</span>:</span>
+            <div class="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div id="progress-bar-fill" class="h-full bg-vino transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <span id="progress-pct-text" class="font-extrabold text-vino w-9 text-right">0%</span>
           </div>
-          <span id="progress-pct-text" class="font-extrabold text-vino w-9 text-right">0%</span>
         </div>
       </div>
 
@@ -275,7 +329,7 @@
               </div>
               <div class="col-span-7 p-2">
                 <table class="sheet-table">
-                  <thead><tr><th colspan="3" class="bg-vino/10 text-vino">BOMBA</th><th colspan="3" class="bg-vino/10 text-vino">MOTOR</th></tr><tr><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th></tr></thead>
+                  <thead><tr><th colspan="3" class="bg-vino/10 text-vino">BOMBA</th><th colspan="3" class="bg-vino/10 text-vino">MOTOR (Ventilador)</th></tr><tr><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th></tr></thead>
                   <tbody>
                     <tr><td class="font-semibold">L. Voluta</td><td><input name="t_b_voluta_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_b_voluta_2" type="number" step="any" class="sheet-cell-input" /></td><td class="font-semibold">L. Vent.</td><td><input name="t_m_vent_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_m_vent_2" type="number" step="any" class="sheet-cell-input" /></td></tr>
                     <tr><td class="font-semibold">Cuerpo</td><td><input name="t_b_cuerpo_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_b_cuerpo_2" type="number" step="any" class="sheet-cell-input" /></td><td class="font-semibold">Cuerpo</td><td><input name="t_m_cuerpo_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_m_cuerpo_2" type="number" step="any" class="sheet-cell-input" /></td></tr>
@@ -362,14 +416,30 @@
             </table>
             <div class="sheet-band">ESTACIÓN DE BOMBEO Eb-1</div>
             <table class="sheet-table">
-              <thead><tr><th class="w-52 text-left">PARÁMETRO</th><th colspan="2" class="bg-vino/10 text-vino">Motor/Bomba N°1</th><th colspan="2" class="bg-vino/10 text-vino">Motor/Bomba N°2</th></tr></thead>
+              <thead><tr><th class="w-52 text-left">PARÁMETRO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2</th></tr></thead>
               <tbody>
                 <tr><td class="sheet-label">VÁLVULAS</td><td colspan="2"><select name="eb1_m1_v14" class="sheet-cell-input opt-valv"></select></td><td colspan="2"><select name="eb1_m2_v15" class="sheet-cell-input opt-valv"></select></td></tr>
                 <tr><td class="sheet-label">MOTOR ELÉCTRICO</td><td colspan="2"><select name="eb1_m1_estado" class="sheet-cell-input opt-estado"></select></td><td colspan="2"><select name="eb1_m2_estado" class="sheet-cell-input opt-estado"></select></td></tr>
-                <tr><td class="sheet-label">NIVEL ACEITE</td><td><select name="eb1_m1_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m1_ac_acop" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m2_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m2_ac_acop" class="sheet-cell-input opt-aceite"></select></td></tr>
+                <tr><td class="sheet-label">NIVEL ACEITE (Vent / Acop)</td><td><select name="eb1_m1_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m1_ac_acop" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m2_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb1_m2_ac_acop" class="sheet-cell-input opt-aceite"></select></td></tr>
                 <tr><td class="sheet-label">BOMBA DMX</td><td colspan="2"><select name="eb1_b1_dmx" class="sheet-cell-input opt-estado"></select></td><td colspan="2"><select name="eb1_b2_dmx" class="sheet-cell-input opt-estado"></select></td></tr>
                 <tr><td class="sheet-label">PRESIÓN LÍNEA (Bar)</td><td><input name="eb1_b1_mano" type="number" step="any" class="sheet-cell-input" placeholder="Mano" /></td><td><input name="eb1_b1_pit184" type="number" step="any" class="sheet-cell-input" placeholder="PIT 184" /></td><td><input name="eb1_b2_mano" type="number" step="any" class="sheet-cell-input" placeholder="Mano" /></td><td><input name="eb1_b2_pit185" type="number" step="any" class="sheet-cell-input" placeholder="PIT 185" /></td></tr>
                 <tr><td class="sheet-label">PRESIÓN SALIDA [PIT 187]</td><td colspan="4"><input name="eb1_pit187" type="number" step="any" class="sheet-cell-input w-48 font-bold" placeholder="Bar" /></td></tr>
+              </tbody>
+            </table>
+            <div class="sheet-band">TEMPERATURAS EB1 (°C) — 1er y 2do Control</div>
+            <table class="sheet-table">
+              <thead>
+                <tr><th class="w-40">PUNTO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1 (1° / 2°)</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2 (1° / 2°)</th></tr>
+              </thead>
+              <tbody>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor (con ventilador)</td></tr>
+                <tr><td class="sheet-label">L. Ventilador</td><td><input name="eb1_m1_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">Cuerpo Motor</td><td><input name="eb1_m1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb1_m1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba (sin ventilador)</td></tr>
+                <tr><td class="sheet-label">L. Libre</td><td><input name="eb1_b1_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">Cuerpo Bomba</td><td><input name="eb1_b1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb1_b1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
               </tbody>
             </table>
             <div class="sheet-band-vino">DATOS CIERRE TURNO 17:00 / 05:00 HRS</div>
@@ -415,12 +485,29 @@
             </table>
             <div class="sheet-band">ESTACIÓN DE BOMBEO Eb-2</div>
             <table class="sheet-table">
-              <thead><tr><th class="w-52 text-left">PARÁMETRO</th><th colspan="2" class="bg-vino/10 text-vino">Motor/Bomba N°1</th><th colspan="2" class="bg-vino/10 text-vino">Motor/Bomba N°2</th></tr></thead>
+              <thead><tr><th class="w-52 text-left">PARÁMETRO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2</th></tr></thead>
               <tbody>
                 <tr><td class="sheet-label">MOTOR ELÉCTRICO</td><td colspan="2"><select name="eb2_m1_estado" class="sheet-cell-input opt-estado"></select></td><td colspan="2"><select name="eb2_m2_estado" class="sheet-cell-input opt-estado"></select></td></tr>
+                <tr><td class="sheet-label">NIVEL ACEITE (Vent / Acop)</td><td><select name="eb2_m1_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb2_m1_ac_acop" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb2_m2_ac_vent" class="sheet-cell-input opt-aceite"></select></td><td><select name="eb2_m2_ac_acop" class="sheet-cell-input opt-aceite"></select></td></tr>
                 <tr><td class="sheet-label">BOMBA DMX</td><td colspan="2"><select name="eb2_b1_dmx" class="sheet-cell-input opt-estado"></select></td><td colspan="2"><select name="eb2_b2_dmx" class="sheet-cell-input opt-estado"></select></td></tr>
                 <tr><td class="sheet-label">PRESIÓN LÍNEA (Bar)</td><td><input name="eb2_b1_mano" type="number" step="any" class="sheet-cell-input" placeholder="Mano" /></td><td><input name="eb2_b1_pit284" type="number" step="any" class="sheet-cell-input" placeholder="PIT 284" /></td><td><input name="eb2_b2_mano" type="number" step="any" class="sheet-cell-input" placeholder="Mano" /></td><td><input name="eb2_b2_pit285" type="number" step="any" class="sheet-cell-input" placeholder="PIT 285" /></td></tr>
                 <tr><td class="sheet-label">PRESIÓN SALIDA [PIT 287]</td><td colspan="4"><input name="eb2_pit287" type="number" step="any" class="sheet-cell-input w-48 font-bold" placeholder="Bar" /></td></tr>
+              </tbody>
+            </table>
+            <div class="sheet-band">TEMPERATURAS EB2 (°C) — 1er y 2do Control</div>
+            <table class="sheet-table">
+              <thead>
+                <tr><th class="w-40">PUNTO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1 (1° / 2°)</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2 (1° / 2°)</th></tr>
+              </thead>
+              <tbody>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor (con ventilador)</td></tr>
+                <tr><td class="sheet-label">L. Ventilador</td><td><input name="eb2_m1_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">Cuerpo Motor</td><td><input name="eb2_m1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb2_m1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba (sin ventilador)</td></tr>
+                <tr><td class="sheet-label">L. Libre</td><td><input name="eb2_b1_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">Cuerpo Bomba</td><td><input name="eb2_b1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
+                <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb2_b1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
               </tbody>
             </table>
             <div class="sheet-band-vino">DATOS CIERRE TURNO 17:00 / 05:00 HRS</div>
@@ -482,7 +569,6 @@
 
             <!-- Gestión rápida RU: Equipos/Patentes y Técnicos a cargo -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <!-- Catálogo de Equipos y Patentes -->
               <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
                 <button type="button" onclick="toggleRuBox('ru-equipos-box')" class="w-full px-3 py-2 bg-vino/10 text-vino font-bold text-xs flex items-center justify-between">
                   <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Mis Equipos y Patentes</span>
@@ -497,8 +583,6 @@
                   <div id="ru-equipos-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
                 </div>
               </div>
-
-              <!-- Catálogo de Técnicos a cargo -->
               <div class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50">
                 <button type="button" onclick="toggleRuBox('ru-tecnicos-box')" class="w-full px-3 py-2 bg-vino/10 text-vino font-bold text-xs flex items-center justify-between">
                   <span class="flex items-center gap-1.5"><i data-lucide="hard-hat" class="w-3.5 h-3.5"></i> Mis Técnicos a Cargo</span>
@@ -526,7 +610,6 @@
 
       <!-- ================= TAB: JEFATURA / ADMIN ================= -->
       <section id="panel-JEFATURA" class="hidden space-y-5 animate-fade">
-        <!-- Matriz mensual de cumplimiento -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div class="bg-vino text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-bold text-sm">
@@ -550,7 +633,6 @@
           </div>
         </div>
 
-        <!-- Gestión de Usuarios según jerarquía -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
             <div class="flex items-center gap-2 font-bold text-sm text-gray-900">
@@ -586,7 +668,6 @@
           </div>
         </div>
 
-        <!-- Exportar CSV (Jefatura y Admin) / URL Sheets (Solo Admin) -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
             <span id="sheets-card-title" class="font-bold text-sm text-gray-900">Exportar Registros a Excel / CSV</span>
@@ -646,6 +727,7 @@
       setupEventListeners();
       updateNetworkUI();
       updatePendingBadge();
+      ['EB0', 'EB1', 'EB2'].forEach(st => loadRecordByDate(st));
       if (navigator.onLine) syncPendingQueue(true);
     });
 
@@ -818,8 +900,13 @@
       fill('.opt-aceite', Array.from({ length: 10 }, (_, i) => ({ v: `${(i + 1) * 10}%`, t: `${(i + 1) * 10}%` })));
     }
 
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
     function setDefaultDates() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getTodayStr();
       document.querySelectorAll('.fecha-field').forEach(inp => inp.value = today);
       const ruStart = document.getElementById('ru-semana-inicio');
       if (ruStart) ruStart.value = today;
@@ -837,18 +924,22 @@
       document.getElementById('panel-JEFATURA').classList.add('hidden');
 
       const progWrap = document.getElementById('progress-wrapper');
+      const histBtn = document.getElementById('btn-open-history');
       if (tab === 'JEFATURA') {
         document.getElementById('panel-JEFATURA').classList.remove('hidden');
         progWrap.classList.add('hidden');
+        histBtn.classList.add('hidden');
         renderUsersTable();
         renderComplianceMatrix();
       } else if (tab === 'RU') {
         document.getElementById('panel-RU').classList.remove('hidden');
         progWrap.classList.add('hidden');
+        histBtn.classList.add('hidden');
         renderRuCatalogs();
       } else {
         document.getElementById(`form-${tab}`).classList.remove('hidden');
         progWrap.classList.remove('hidden');
+        histBtn.classList.remove('hidden');
         updateFormProgress(tab);
       }
       lucide.createIcons();
@@ -949,6 +1040,10 @@
         form.addEventListener('submit', e => handleStationSubmit(e, station));
         form.addEventListener('input', () => updateFormProgress(station));
         form.addEventListener('change', () => updateFormProgress(station));
+        const fInput = form.querySelector('[name="fecha"]');
+        const tSelect = form.querySelector('[name="turno"]');
+        if (fInput) fInput.addEventListener('change', () => loadRecordByDate(station));
+        if (tSelect) tSelect.addEventListener('change', () => loadRecordByDate(station));
       });
 
       document.getElementById('add-user-form').addEventListener('submit', e => {
@@ -973,15 +1068,89 @@
       try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.records)) || []; } catch { return []; }
     }
 
+    function setFormReadOnly(station, isReadOnly) {
+      const form = document.getElementById(`form-${station}`);
+      if (!form) return;
+      form.querySelectorAll('input[name], select[name]').forEach(el => {
+        if (el.name === 'fecha' || el.name === 'turno' || el.name === 'operador') return;
+        if (el.tagName === 'SELECT') el.disabled = isReadOnly;
+        else el.readOnly = isReadOnly;
+        el.classList.toggle('bg-gray-100', isReadOnly);
+      });
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = isReadOnly;
+        submitBtn.classList.toggle('opacity-50', isReadOnly);
+        submitBtn.classList.toggle('cursor-not-allowed', isReadOnly);
+        submitBtn.innerHTML = isReadOnly
+          ? '<i data-lucide="lock" class="w-4 h-4"></i> Registro de fecha pasada (Solo lectura)'
+          : `<i data-lucide="send" class="w-4 h-4"></i> Guardar y enviar / Actualizar ${station}`;
+        lucide.createIcons();
+      }
+    }
+
+    function fillFormWithRecord(station, record) {
+      const form = document.getElementById(`form-${station}`);
+      if (!form) return;
+      form.querySelectorAll('input[name], select[name]').forEach(el => {
+        if (el.name === 'fecha' || el.name === 'turno' || el.name === 'operador') return;
+        el.value = '';
+      });
+      if (record) {
+        Object.entries(record).forEach(([k, v]) => {
+          if (k === 'fecha' || k === 'turno' || k === 'operador') return;
+          const el = form.querySelector(`[name="${k}"]`);
+          if (el && v !== null && v !== undefined) el.value = v;
+        });
+      }
+      updateFormProgress(station);
+    }
+
+    async function loadRecordByDate(station) {
+      const form = document.getElementById(`form-${station}`);
+      if (!form) return;
+      const fecha = form.querySelector('[name="fecha"]').value;
+      const turno = form.querySelector('[name="turno"]').value;
+      const today = getTodayStr();
+      const isPast = fecha < today;
+
+      const localRec = getRecords().find(r =>
+        r.estacion === station &&
+        String(r.fecha || '').slice(0, 10) === fecha &&
+        (!turno || r.turno === turno)
+      );
+      fillFormWithRecord(station, localRec || null);
+      setFormReadOnly(station, isPast);
+
+      const url = getSheetsUrl();
+      if (url && navigator.onLine && fecha <= today) {
+        try {
+          const resp = await fetch(`${url}?action=get_record&station=${encodeURIComponent(station)}&fecha=${encodeURIComponent(fecha)}&turno=${encodeURIComponent(turno)}`);
+          const json = await resp.json();
+          if (json.status === 'ok' && json.record) {
+            fillFormWithRecord(station, json.record);
+            if (isPast) showToast(`Mostrando registro del ${fecha} (solo lectura).`, 'info');
+            else showToast(`Datos del día ${fecha} cargados. Puedes modificarlos y volver a guardar.`, 'info');
+          }
+        } catch {}
+      }
+    }
+
     async function handleStationSubmit(e, station) {
       e.preventDefault();
       const form = e.target;
       const fd = new FormData(form);
+      const fechaSel = fd.get('fecha') || getTodayStr();
+      if (fechaSel < getTodayStr()) {
+        showToast('No puedes modificar registros de fechas pasadas.', 'error');
+        return;
+      }
+
       const now = new Date();
       const pct = calculateFormProgress(form);
       const registro = {
         estacion: station,
-        fecha: fd.get('fecha') || now.toISOString().split('T')[0],
+        fecha: fechaSel,
         hora_envio: now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
         operador: currentUser ? currentUser.name : (fd.get('operador') || ''),
         turno: fd.get('turno') || 'Día',
@@ -1018,6 +1187,198 @@
       renderComplianceMatrix();
     }
 
+    // =================== POP-UP HISTORIAL Y GRÁFICOS ===================
+    let historyChartInstance = null;
+    let historyAllRecords = [];
+    let historySelectedTech = 'TODOS';
+    let historySelectedMetric = null;
+    let historySelectedMonths = 2;
+
+    function maxOfTwo(a, b) {
+      const n1 = parseNumVal(a);
+      const n2 = parseNumVal(b);
+      if (n1 !== null && n2 !== null) return Math.max(n1, n2);
+      return n1 !== null ? n1 : n2;
+    }
+
+    const HISTORY_METRICS = {
+      EB0: [
+        { key: 'bomba_eb0', label: 'T° Máx Bomba (Voluta/Cuerpo/Acop)', fields: [
+          { label: 'Voluta Máx', color: '#6B1D2A', get: r => maxOfTwo(r.t_b_voluta_1, r.t_b_voluta_2) },
+          { label: 'Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.t_b_cuerpo_1, r.t_b_cuerpo_2) },
+          { label: 'Acople Máx', color: '#059669', get: r => maxOfTwo(r.t_b_acop_1, r.t_b_acop_2) }
+        ]},
+        { key: 'motor_eb0', label: 'T° Máx Motor (Vent/Cuerpo/Acop)', fields: [
+          { label: 'L. Vent Máx', color: '#6B1D2A', get: r => maxOfTwo(r.t_m_vent_1, r.t_m_vent_2) },
+          { label: 'Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.t_m_cuerpo_1, r.t_m_cuerpo_2) },
+          { label: 'Acople Máx', color: '#059669', get: r => maxOfTwo(r.t_m_acop_1, r.t_m_acop_2) }
+        ]},
+        { key: 'vms_aceite', label: 'Nivel Aceite Bomba VMS (%)', fields: [
+          { label: 'Aceite VMS (%)', color: '#D97706', get: r => parseNumVal(r.vms_aceite) }
+        ]}
+      ],
+      EB1: [
+        { key: 'motor_eb1', label: 'T° Máx Motor EB1 (Vent/Cuerpo/Acop)', fields: [
+          { label: 'M1 Vent Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_m1_t_vent_1, r.eb1_m1_t_vent_2) },
+          { label: 'M1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_m1_t_cuerpo_1, r.eb1_m1_t_cuerpo_2) },
+          { label: 'M1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_m1_t_acop_1, r.eb1_m1_t_acop_2) },
+          { label: 'M2 Vent Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_m2_t_vent_1, r.eb1_m2_t_vent_2) },
+          { label: 'M2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_m2_t_cuerpo_1, r.eb1_m2_t_cuerpo_2) },
+          { label: 'M2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_m2_t_acop_1, r.eb1_m2_t_acop_2) }
+        ]},
+        { key: 'bomba_eb1', label: 'T° Máx Bomba EB1 (Libre/Cuerpo/Acop)', fields: [
+          { label: 'B1 Libre Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_b1_t_libre_1, r.eb1_b1_t_libre_2) },
+          { label: 'B1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_b1_t_cuerpo_1, r.eb1_b1_t_cuerpo_2) },
+          { label: 'B1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_b1_t_acop_1, r.eb1_b1_t_acop_2) },
+          { label: 'B2 Libre Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_b2_t_libre_1, r.eb1_b2_t_libre_2) },
+          { label: 'B2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_b2_t_cuerpo_1, r.eb1_b2_t_cuerpo_2) },
+          { label: 'B2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_b2_t_acop_1, r.eb1_b2_t_acop_2) }
+        ]},
+        { key: 'aceite_eb1', label: 'Nivel Aceite EB1 (%)', fields: [
+          { label: 'M1 Vent', color: '#6B1D2A', get: r => parseNumVal(r.eb1_m1_ac_vent) },
+          { label: 'M1 Acop', color: '#DC2626', get: r => parseNumVal(r.eb1_m1_ac_acop) },
+          { label: 'M2 Vent', color: '#2563EB', get: r => parseNumVal(r.eb1_m2_ac_vent) },
+          { label: 'M2 Acop', color: '#059669', get: r => parseNumVal(r.eb1_m2_ac_acop) }
+        ]}
+      ],
+      EB2: [
+        { key: 'motor_eb2', label: 'T° Máx Motor EB2 (Vent/Cuerpo/Acop)', fields: [
+          { label: 'M1 Vent Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb2_m1_t_vent_1, r.eb2_m1_t_vent_2) },
+          { label: 'M1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb2_m1_t_cuerpo_1, r.eb2_m1_t_cuerpo_2) },
+          { label: 'M1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb2_m1_t_acop_1, r.eb2_m1_t_acop_2) },
+          { label: 'M2 Vent Máx', color: '#9333EA', get: r => maxOfTwo(r.eb2_m2_t_vent_1, r.eb2_m2_t_vent_2) },
+          { label: 'M2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb2_m2_t_cuerpo_1, r.eb2_m2_t_cuerpo_2) },
+          { label: 'M2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb2_m2_t_acop_1, r.eb2_m2_t_acop_2) }
+        ]},
+        { key: 'bomba_eb2', label: 'T° Máx Bomba EB2 (Libre/Cuerpo/Acop)', fields: [
+          { label: 'B1 Libre Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb2_b1_t_libre_1, r.eb2_b1_t_libre_2) },
+          { label: 'B1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb2_b1_t_cuerpo_1, r.eb2_b1_t_cuerpo_2) },
+          { label: 'B1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb2_b1_t_acop_1, r.eb2_b1_t_acop_2) },
+          { label: 'B2 Libre Máx', color: '#9333EA', get: r => maxOfTwo(r.eb2_b2_t_libre_1, r.eb2_b2_t_libre_2) },
+          { label: 'B2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb2_b2_t_cuerpo_1, r.eb2_b2_t_cuerpo_2) },
+          { label: 'B2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb2_b2_t_acop_1, r.eb2_b2_t_acop_2) }
+        ]},
+        { key: 'aceite_eb2', label: 'Nivel Aceite EB2 (%)', fields: [
+          { label: 'M1 Vent', color: '#6B1D2A', get: r => parseNumVal(r.eb2_m1_ac_vent) },
+          { label: 'M1 Acop', color: '#DC2626', get: r => parseNumVal(r.eb2_m1_ac_acop) },
+          { label: 'M2 Vent', color: '#2563EB', get: r => parseNumVal(r.eb2_m2_ac_vent) },
+          { label: 'M2 Acop', color: '#059669', get: r => parseNumVal(r.eb2_m2_ac_acop) }
+        ]}
+      ]
+    };
+
+    async function fetchHistoryRecords(station, months) {
+      let recs = getRecords().filter(r => r.estacion === station);
+      const url = getSheetsUrl();
+      if (url && navigator.onLine) {
+        try {
+          const resp = await fetch(`${url}?action=history&station=${encodeURIComponent(station)}&months=${months}`);
+          const json = await resp.json();
+          if (json.status === 'ok' && Array.isArray(json.records)) {
+            recs = json.records;
+          }
+        } catch {}
+      }
+      return recs;
+    }
+
+    async function openHistoryModal() {
+      if (activeTab === 'RU' || activeTab === 'JEFATURA') {
+        showToast('Selecciona EB0, EB1 o EB2 para ver su historial y gráficos.', 'warning');
+        return;
+      }
+      document.getElementById('history-station-title').textContent = activeTab;
+      toggleModal('modal-history', true);
+      historySelectedTech = 'TODOS';
+      historySelectedMonths = 2;
+      const metrics = HISTORY_METRICS[activeTab] || [];
+      historySelectedMetric = metrics[0] || null;
+      historyAllRecords = await fetchHistoryRecords(activeTab, historySelectedMonths);
+      renderHistoryFilters();
+      renderHistoryChart();
+    }
+
+    async function changeHistoryRange(months) {
+      historySelectedMonths = months;
+      historyAllRecords = await fetchHistoryRecords(activeTab, months);
+      renderHistoryFilters();
+      renderHistoryChart();
+    }
+
+    function renderHistoryFilters() {
+      const ranges = [2, 6, 12];
+      document.getElementById('history-range-buttons').innerHTML = ranges.map(m => `
+        <button type="button" onclick="changeHistoryRange(${m})"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${historySelectedMonths === m ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}">
+          ${m === 2 ? '2 meses (actual + anterior)' : `${m} meses`}
+        </button>
+      `).join('');
+
+      const techs = ['TODOS', ...Array.from(new Set(historyAllRecords.map(r => r.operador).filter(Boolean)))];
+      document.getElementById('history-tech-buttons').innerHTML = techs.map(t => `
+        <button type="button" onclick="historySelectedTech='${t}'; renderHistoryFilters(); renderHistoryChart();"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${historySelectedTech === t ? 'bg-vino text-white border-vino' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}">
+          ${t}
+        </button>
+      `).join('');
+
+      const metrics = HISTORY_METRICS[activeTab] || [];
+      document.getElementById('history-metric-buttons').innerHTML = metrics.map(m => `
+        <button type="button" onclick="historySelectedMetric=HISTORY_METRICS['${activeTab}'].find(x=>x.key==='${m.key}'); renderHistoryFilters(); renderHistoryChart();"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${historySelectedMetric && historySelectedMetric.key === m.key ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'}">
+          ${m.label}
+        </button>
+      `).join('');
+    }
+
+    function parseNumVal(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const n = parseFloat(String(val).replace('%', '').replace(',', '.'));
+      return isNaN(n) ? null : n;
+    }
+
+    function renderHistoryChart() {
+      const now = new Date();
+      const startDate = new Date(now.getFullYear(), now.getMonth() - (historySelectedMonths - 1), 1);
+      const startStr = `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-01`;
+
+      const filtered = historyAllRecords
+        .filter(r => String(r.fecha || '').slice(0, 10) >= startStr)
+        .filter(r => historySelectedTech === 'TODOS' || r.operador === historySelectedTech)
+        .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
+
+      const labels = filtered.map(r => `${String(r.fecha || '').slice(5, 10)} (${r.turno || ''})`);
+      const datasets = (historySelectedMetric ? historySelectedMetric.fields : []).map(f => ({
+        label: f.label,
+        data: filtered.map(r => f.get(r)),
+        borderColor: f.color,
+        backgroundColor: f.color + '22',
+        tension: 0.25,
+        spanGaps: true
+      }));
+
+      const ctx = document.getElementById('history-chart-canvas').getContext('2d');
+      if (historyChartInstance) historyChartInstance.destroy();
+      historyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { maxTicksLimit: historySelectedMonths > 2 ? 12 : 24, font: { size: 9 } } },
+            y: { beginAtZero: false }
+          }
+        }
+      });
+
+      const table = document.getElementById('history-table');
+      const cols = historySelectedMetric ? historySelectedMetric.fields : [];
+      table.innerHTML = `<thead class="bg-gray-100"><tr><th class="border p-1.5">Fecha</th><th class="border p-1.5">Turno</th><th class="border p-1.5">Técnico</th>${cols.map(c => `<th class="border p-1.5">${c.label}</th>`).join('')}</tr></thead>` +
+        `<tbody>${filtered.slice().reverse().map(r => `<tr><td class="border p-1.5">${String(r.fecha || '').slice(0, 10)}</td><td class="border p-1.5">${r.turno || ''}</td><td class="border p-1.5 font-semibold">${r.operador || ''}</td>${cols.map(c => { const v = c.get(r); return `<td class="border p-1.5 text-center">${v !== null && v !== undefined ? v : '-'}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+    }
+
     // -------- Catálogos RU (Equipos/Patentes y Técnicos a cargo) --------
     function toggleRuBox(id) {
       const el = document.getElementById(id);
@@ -1031,9 +1392,7 @@
       } catch {}
       return [];
     }
-    function saveRuEquipos(list) {
-      localStorage.setItem(STORAGE_KEYS.ruEquipos, JSON.stringify(list));
-    }
+    function saveRuEquipos(list) { localStorage.setItem(STORAGE_KEYS.ruEquipos, JSON.stringify(list)); }
 
     function getRuTecnicos() {
       try {
@@ -1042,9 +1401,7 @@
       } catch {}
       return [];
     }
-    function saveRuTecnicos(list) {
-      localStorage.setItem(STORAGE_KEYS.ruTecnicos, JSON.stringify(list));
-    }
+    function saveRuTecnicos(list) { localStorage.setItem(STORAGE_KEYS.ruTecnicos, JSON.stringify(list)); }
 
     function addRuEquipo() {
       const eq = document.getElementById('ru-new-equipo').value.trim();
@@ -1113,37 +1470,27 @@
     }
 
     function buildRuEquipoOptions(selectedVal = '') {
-      const equipos = getRuEquipos();
       return '<option value="">Seleccionar equipo...</option>' +
-        equipos.map(e => `<option value="${e.equipo}" data-patente="${e.patente}" ${e.equipo === selectedVal ? 'selected' : ''}>${e.equipo}</option>`).join('');
+        getRuEquipos().map(e => `<option value="${e.equipo}" data-patente="${e.patente}" ${e.equipo === selectedVal ? 'selected' : ''}>${e.equipo}</option>`).join('');
     }
 
     function buildRuTecnicoOptions(selectedVal = '') {
-      const tecnicos = getRuTecnicos();
       return '<option value="">Quién cargó...</option>' +
-        tecnicos.map(t => `<option value="${t.nombre}" ${t.nombre === selectedVal ? 'selected' : ''}>${t.nombre}</option>`).join('');
+        getRuTecnicos().map(t => `<option value="${t.nombre}" ${t.nombre === selectedVal ? 'selected' : ''}>${t.nombre}</option>`).join('');
     }
 
     function onRuEquipoChange(selectEl) {
       const opt = selectEl.options[selectEl.selectedIndex];
       const patInput = selectEl.closest('.ru-item-row').querySelector('.ru-patente');
-      if (patInput) {
-        patInput.value = (opt && opt.dataset.patente) ? opt.dataset.patente : '';
-      }
+      if (patInput) patInput.value = (opt && opt.dataset.patente) ? opt.dataset.patente : '';
     }
 
     function refreshAllRuRowSelects() {
       document.querySelectorAll('.ru-item-row').forEach(row => {
         const eqSel = row.querySelector('.ru-equipo');
         const tecSel = row.querySelector('.ru-resp');
-        if (eqSel) {
-          const prevEq = eqSel.value;
-          eqSel.innerHTML = buildRuEquipoOptions(prevEq);
-        }
-        if (tecSel) {
-          const prevTec = tecSel.value;
-          tecSel.innerHTML = buildRuTecnicoOptions(prevTec);
-        }
+        if (eqSel) eqSel.innerHTML = buildRuEquipoOptions(eqSel.value);
+        if (tecSel) tecSel.innerHTML = buildRuTecnicoOptions(tecSel.value);
       });
     }
 
@@ -1370,7 +1717,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `rondas_planta_junin_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `rondas_planta_junin_${getTodayStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
