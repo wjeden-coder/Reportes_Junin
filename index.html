@@ -1814,7 +1814,7 @@
       const daysInMonth = new Date(year, mon, 0).getDate();
 
       const allRecords = [...remoteSummaryRecords, ...getRecords()];
-      const techs = getUsers().filter(u => u.role === 'tecnico' || u.role === 'jefatura');
+      const techs = getUsers().filter(u => u.role === 'tecnico');
 
       let html = '<thead><tr class="bg-gray-100"><th class="border p-1.5 text-left sticky left-0 bg-gray-100 min-w-[130px]">Trabajador</th>';
       for (let d = 1; d <= daysInMonth; d++) {
