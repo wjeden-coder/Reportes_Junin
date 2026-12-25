@@ -334,7 +334,7 @@
               </div>
               <div class="col-span-7 p-2">
                 <table class="sheet-table">
-                  <thead><tr><th colspan="3" class="bg-vino/10 text-vino">BOMBA</th><th colspan="3" class="bg-vino/10 text-vino">MOTOR (Ventilador)</th></tr><tr><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th></tr></thead>
+                  <thead><tr><th colspan="3" class="bg-vino/10 text-vino">BOMBA</th><th colspan="3" class="bg-vino/10 text-vino">MOTOR</th></tr><tr><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th><th>T°</th><th>1er Ctrl</th><th>2do Ctrl</th></tr></thead>
                   <tbody>
                     <tr><td class="font-semibold">L. Voluta</td><td><input name="t_b_voluta_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_b_voluta_2" type="number" step="any" class="sheet-cell-input" /></td><td class="font-semibold">L. Vent.</td><td><input name="t_m_vent_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_m_vent_2" type="number" step="any" class="sheet-cell-input" /></td></tr>
                     <tr><td class="font-semibold">Cuerpo</td><td><input name="t_b_cuerpo_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_b_cuerpo_2" type="number" step="any" class="sheet-cell-input" /></td><td class="font-semibold">Cuerpo</td><td><input name="t_m_cuerpo_1" type="number" step="any" class="sheet-cell-input" /></td><td><input name="t_m_cuerpo_2" type="number" step="any" class="sheet-cell-input" /></td></tr>
@@ -443,17 +443,17 @@
                 <tr><td class="sheet-label">PRESIÓN SALIDA [PIT 187]</td><td colspan="4"><input name="eb1_pit187" type="number" step="any" class="sheet-cell-input w-48 font-bold" placeholder="Bar" /></td></tr>
               </tbody>
             </table>
-            <div class="sheet-band">TEMPERATURAS EB1 (°C) — 1er y 2do Control</div>
+            <div class="sheet-band">TEMPERATURAS EB1 Y EB2 (°C) — 1ER Y 2DO CONTROL</div>
             <table class="sheet-table">
               <thead>
-                <tr><th class="w-40">PUNTO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1 (1° / 2°)</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2 (1° / 2°)</th></tr>
+                <tr><th class="w-40">PUNTO</th><th colspan="2" class="bg-vino/10 text-vino">Estación EB1 (1° / 2°)</th><th colspan="2" class="bg-vino/10 text-vino">Estación EB2 (1° / 2°)</th></tr>
               </thead>
               <tbody>
-                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor (con ventilador)</td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor</td></tr>
                 <tr><td class="sheet-label">L. Ventilador</td><td><input name="eb1_m1_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">Cuerpo Motor</td><td><input name="eb1_m1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb1_m1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_m2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_m2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
-                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba (sin ventilador)</td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba</td></tr>
                 <tr><td class="sheet-label">L. Libre</td><td><input name="eb1_b1_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">Cuerpo Bomba</td><td><input name="eb1_b1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb1_b1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb1_b2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb1_b2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
@@ -529,11 +529,11 @@
                 <tr><th class="w-40">PUNTO</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°1 (1° / 2°)</th><th colspan="2" class="bg-vino/10 text-vino">Equipo N°2 (1° / 2°)</th></tr>
               </thead>
               <tbody>
-                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor (con ventilador)</td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Motor</td></tr>
                 <tr><td class="sheet-label">L. Ventilador</td><td><input name="eb2_m1_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_vent_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_vent_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">Cuerpo Motor</td><td><input name="eb2_m1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb2_m1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_m2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_m2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
-                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba (sin ventilador)</td></tr>
+                <tr class="bg-gray-50"><td colspan="5" class="font-bold text-[10px] text-vino uppercase px-2">Bomba</td></tr>
                 <tr><td class="sheet-label">L. Libre</td><td><input name="eb2_b1_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_libre_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_libre_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">Cuerpo Bomba</td><td><input name="eb2_b1_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_cuerpo_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_cuerpo_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
                 <tr><td class="sheet-label">L. Acoplamiento</td><td><input name="eb2_b1_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b1_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td><td><input name="eb2_b2_t_acop_1" type="number" step="any" class="sheet-cell-input" placeholder="1°" /></td><td><input name="eb2_b2_t_acop_2" type="number" step="any" class="sheet-cell-input" placeholder="2°" /></td></tr>
@@ -636,6 +636,35 @@
 
       <!-- ================= TAB: JEFATURA / ADMIN ================= -->
       <section id="panel-JEFATURA" class="hidden space-y-5 animate-fade">
+        <!-- MENÚ DE OPCIONES EXCLUSIVO ADMINISTRADOR -->
+        <div id="admin-options-card" class="hidden bg-white rounded-2xl shadow-sm border-2 border-vino/30 overflow-hidden">
+          <div class="bg-vino-dark text-white px-4 py-3 flex items-center gap-2 font-bold text-sm">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Configuración Global del Sistema (Solo Administrador)</span>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 space-y-2">
+              <label class="block font-bold text-gray-800 uppercase text-[10px]">Porcentaje mínimo de llenado para enviar (EB0, EB1, EB2)</label>
+              <div class="flex items-center gap-2">
+                <input id="cfg-min-pct" type="number" min="0" max="100" step="5" value="80" class="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm font-black text-center text-vino bg-white" />
+                <span class="font-bold text-gray-600">%</span>
+                <button type="button" onclick="saveAdminSettings()" class="ml-auto px-4 py-2 rounded-lg bg-vino hover:bg-vino-dark text-white font-bold text-xs transition">Guardar</button>
+              </div>
+              <p class="text-[11px] text-gray-500">Si un técnico tiene menos de este porcentaje, no podrá enviar la hoja.</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 flex flex-col justify-between gap-2">
+              <div>
+                <div class="font-bold text-gray-800 uppercase text-[10px]">Edición de registros históricos (Fechas pasadas)</div>
+                <p class="text-[11px] text-gray-500 mt-0.5">Habilita a <b>todos</b> los técnicos para corregir días anteriores. Si está en <b>OFF</b>, puedes habilitar técnicos individuales abajo en la tabla.</p>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span id="cfg-edit-all-label" class="font-extrabold text-gray-700">Todos los técnicos: OFF</span>
+                <button id="cfg-edit-all-btn" type="button" onclick="toggleAllowAllHistoryEdit()" class="px-4 py-1.5 rounded-full font-bold text-xs bg-gray-300 text-gray-800 transition">OFF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div class="bg-vino text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-bold text-sm">
@@ -724,7 +753,8 @@
       pendingQueue: 'pj_pending_queue_v1',
       sheetsUrl: 'sheets_url',
       ruEquipos: 'pj_ru_equipos_v1',
-      ruTecnicos: 'pj_ru_tecnicos_v1'
+      ruTecnicos: 'pj_ru_tecnicos_v1',
+      settings: 'pj_admin_settings_v1'
     };
 
     const DEFAULT_USERS = [
@@ -804,6 +834,93 @@
       loadUsersFromCloud();
     });
     window.addEventListener('offline', updateNetworkUI);
+
+    function getAdminSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings));
+        if (s && typeof s === 'object') {
+          return {
+            minPct: Number(s.minPct ?? 80),
+            allowAllHistoryEdit: Boolean(s.allowAllHistoryEdit)
+          };
+        }
+      } catch {}
+      return { minPct: 80, allowAllHistoryEdit: false };
+    }
+
+    function saveAdminSettings() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const val = Math.max(0, Math.min(100, Number(document.getElementById('cfg-min-pct').value) || 80));
+      const current = getAdminSettings();
+      current.minPct = val;
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(current));
+      syncSettingsToCloud(current);
+      showToast(`Porcentaje mínimo actualizado a ${val}%.`, 'success');
+    }
+
+    function toggleAllowAllHistoryEdit() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const current = getAdminSettings();
+      current.allowAllHistoryEdit = !current.allowAllHistoryEdit;
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(current));
+      renderAdminSettingsUI();
+      syncSettingsToCloud(current);
+      showToast(
+        current.allowAllHistoryEdit
+          ? 'ON: Todos los técnicos pueden editar históricos.'
+          : 'OFF: Solo Admin, Jefatura y técnicos autorizados individualmente.',
+        'info'
+      );
+    }
+
+    function toggleUserHistoryEdit(userId) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const users = getUsers();
+      const u = users.find(x => x.id === userId);
+      if (!u) return;
+      u.canEditHistory = !u.canEditHistory;
+      saveUsers(users);
+      renderUsersTable();
+      showToast(`${u.name}: edición de históricos ${u.canEditHistory ? 'HABILITADA (ON)' : 'DESHABILITADA (OFF)'}.`, 'info');
+    }
+
+    function renderAdminSettingsUI() {
+      const card = document.getElementById('admin-options-card');
+      if (!card) return;
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      card.classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) return;
+      const s = getAdminSettings();
+      document.getElementById('cfg-min-pct').value = s.minPct;
+      const btn = document.getElementById('cfg-edit-all-btn');
+      const lbl = document.getElementById('cfg-edit-all-label');
+      btn.textContent = s.allowAllHistoryEdit ? 'ON' : 'OFF';
+      lbl.textContent = `Todos los técnicos: ${s.allowAllHistoryEdit ? 'ON' : 'OFF'}`;
+      btn.className = s.allowAllHistoryEdit
+        ? 'px-4 py-1.5 rounded-full font-bold text-xs bg-emerald-600 text-white transition'
+        : 'px-4 py-1.5 rounded-full font-bold text-xs bg-gray-300 text-gray-800 transition';
+    }
+
+    function canCurrentUserEditHistory() {
+      if (!currentUser) return false;
+      if (currentUser.role === 'admin' || currentUser.role === 'jefatura') return true;
+      const s = getAdminSettings();
+      if (s.allowAllHistoryEdit) return true;
+      const u = getUsers().find(x => x.id === currentUser.id);
+      return Boolean(u && u.canEditHistory);
+    }
+
+    function syncSettingsToCloud(settings) {
+      const url = getSheetsUrl();
+      if (url && navigator.onLine) {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'save_settings', settings })
+        }).catch(() => {});
+      }
+    }
 
     function getUsers() {
       try {
@@ -922,6 +1039,7 @@
 
         const now = new Date();
         document.getElementById('matrix-month').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        renderAdminSettingsUI();
         renderUsersTable();
         loadRemoteSummary();
       }
@@ -981,6 +1099,7 @@
         document.getElementById('panel-JEFATURA').classList.remove('hidden');
         progWrap.classList.add('hidden');
         histBtn.classList.add('hidden');
+        renderAdminSettingsUI();
         loadUsersFromCloud();
         renderUsersTable();
         renderComplianceMatrix();
@@ -1107,7 +1226,7 @@
         if (!name || !pass) return;
         const users = getUsers();
         const id = name.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + Date.now().toString().slice(-3);
-        users.push({ id, name, pass, role, active: true, fixed: false });
+        users.push({ id, name, pass, role, active: true, fixed: false, canEditHistory: false });
         saveUsers(users);
         document.getElementById('add-user-form').reset();
         renderUsersTable();
@@ -1124,8 +1243,7 @@
     function setFormReadOnly(station, isReadOnly) {
       const form = document.getElementById(`form-${station}`);
       if (!form) return;
-      // Admin y Jefe de Turno SIEMPRE pueden editar cualquier fecha
-      const effectiveReadOnly = isManagerRole() ? false : isReadOnly;
+      const effectiveReadOnly = canCurrentUserEditHistory() ? false : isReadOnly;
 
       form.querySelectorAll('input[name], select[name]').forEach(el => {
         if (el.name === 'fecha' || el.name === 'turno' || el.name === 'operador') return;
@@ -1140,8 +1258,8 @@
         submitBtn.classList.toggle('cursor-not-allowed', effectiveReadOnly);
         if (effectiveReadOnly) {
           submitBtn.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i> Registro de fecha pasada (Solo lectura)';
-        } else if (isPastDate(form.querySelector('[name="fecha"]').value) && isManagerRole()) {
-          submitBtn.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4"></i> Guardar corrección (${station} — Modo Jefatura/Admin)`;
+        } else if (isPastDate(form.querySelector('[name="fecha"]').value) && canCurrentUserEditHistory()) {
+          submitBtn.innerHTML = `<i data-lucide="edit-3" class="w-4 h-4"></i> Guardar corrección (${station})`;
         } else {
           submitBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Guardar y enviar / Actualizar ${station}`;
         }
@@ -1202,10 +1320,10 @@
           if (json.status === 'ok' && json.record) {
             fillFormWithRecord(station, json.record);
             const autor = json.record.operador || 'Sin registro de técnico';
-            if (isPast && !isManagerRole()) {
+            if (isPast && !canCurrentUserEditHistory()) {
               showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor} (Solo lectura)`, 'info');
-            } else if (isPast && isManagerRole()) {
-              showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor} (Puedes editar como ${currentUser.role})`, 'info');
+            } else if (isPast && canCurrentUserEditHistory()) {
+              showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor} (Edición habilitada)`, 'info');
             } else {
               showToast(`📋 ${station} (${fecha} • ${turno}) — Llenado por: ${autor}. Puedes modificarlo.`, 'info');
             }
@@ -1222,14 +1340,15 @@
       const fd = new FormData(form);
       const fechaSel = fd.get('fecha') || getTodayStr();
 
-      if (fechaSel < getTodayStr() && !isManagerRole()) {
-        showToast('No puedes modificar registros de fechas pasadas.', 'error');
+      if (fechaSel < getTodayStr() && !canCurrentUserEditHistory()) {
+        showToast('No tienes autorización para modificar registros de fechas pasadas.', 'error');
         return;
       }
 
       const pct = calculateFormProgress(form);
-      if (pct < 80) {
-        showToast(`⚠️ Debes completar al menos el 80% de ${station} para poder enviar (actual: ${pct}%).`, 'error');
+      const minPct = getAdminSettings().minPct;
+      if (pct < minPct) {
+        showToast(`⚠️ Debes completar al menos el ${minPct}% de ${station} para poder enviar (actual: ${pct}%).`, 'error');
         return;
       }
 
@@ -1306,21 +1425,21 @@
         ]}
       ],
       EB1: [
-        { key: 'motor_eb1', label: 'T° Máx Motor EB1 (Vent/Cuerpo/Acop)', fields: [
-          { label: 'M1 Vent Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_m1_t_vent_1, r.eb1_m1_t_vent_2) },
-          { label: 'M1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_m1_t_cuerpo_1, r.eb1_m1_t_cuerpo_2) },
-          { label: 'M1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_m1_t_acop_1, r.eb1_m1_t_acop_2) },
-          { label: 'M2 Vent Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_m2_t_vent_1, r.eb1_m2_t_vent_2) },
-          { label: 'M2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_m2_t_cuerpo_1, r.eb1_m2_t_cuerpo_2) },
-          { label: 'M2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_m2_t_acop_1, r.eb1_m2_t_acop_2) }
+        { key: 'motor_eb1', label: 'T° Máx Motor EB1 / EB2 (Vent/Cuerpo/Acop)', fields: [
+          { label: 'EB1 Vent Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_m1_t_vent_1, r.eb1_m1_t_vent_2) },
+          { label: 'EB1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_m1_t_cuerpo_1, r.eb1_m1_t_cuerpo_2) },
+          { label: 'EB1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_m1_t_acop_1, r.eb1_m1_t_acop_2) },
+          { label: 'EB2 Vent Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_m2_t_vent_1, r.eb1_m2_t_vent_2) },
+          { label: 'EB2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_m2_t_cuerpo_1, r.eb1_m2_t_cuerpo_2) },
+          { label: 'EB2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_m2_t_acop_1, r.eb1_m2_t_acop_2) }
         ]},
-        { key: 'bomba_eb1', label: 'T° Máx Bomba EB1 (Libre/Cuerpo/Acop)', fields: [
-          { label: 'B1 Libre Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_b1_t_libre_1, r.eb1_b1_t_libre_2) },
-          { label: 'B1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_b1_t_cuerpo_1, r.eb1_b1_t_cuerpo_2) },
-          { label: 'B1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_b1_t_acop_1, r.eb1_b1_t_acop_2) },
-          { label: 'B2 Libre Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_b2_t_libre_1, r.eb1_b2_t_libre_2) },
-          { label: 'B2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_b2_t_cuerpo_1, r.eb1_b2_t_cuerpo_2) },
-          { label: 'B2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_b2_t_acop_1, r.eb1_b2_t_acop_2) }
+        { key: 'bomba_eb1', label: 'T° Máx Bomba EB1 / EB2 (Libre/Cuerpo/Acop)', fields: [
+          { label: 'EB1 Libre Máx', color: '#6B1D2A', get: r => maxOfTwo(r.eb1_b1_t_libre_1, r.eb1_b1_t_libre_2) },
+          { label: 'EB1 Cuerpo Máx', color: '#2563EB', get: r => maxOfTwo(r.eb1_b1_t_cuerpo_1, r.eb1_b1_t_cuerpo_2) },
+          { label: 'EB1 Acop Máx', color: '#059669', get: r => maxOfTwo(r.eb1_b1_t_acop_1, r.eb1_b1_t_acop_2) },
+          { label: 'EB2 Libre Máx', color: '#9333EA', get: r => maxOfTwo(r.eb1_b2_t_libre_1, r.eb1_b2_t_libre_2) },
+          { label: 'EB2 Cuerpo Máx', color: '#DC2626', get: r => maxOfTwo(r.eb1_b2_t_cuerpo_1, r.eb1_b2_t_cuerpo_2) },
+          { label: 'EB2 Acop Máx', color: '#0891B2', get: r => maxOfTwo(r.eb1_b2_t_acop_1, r.eb1_b2_t_acop_2) }
         ]},
         { key: 'aceite_eb1', label: 'Nivel Aceite EB1 (%)', fields: [
           { label: 'M1 Vent', color: '#6B1D2A', get: r => parseNumVal(r.eb1_m1_ac_vent) },
@@ -1749,6 +1868,11 @@
             <td class="px-3 py-2 font-mono text-gray-600">${canEdit ? u.pass : '••••••'}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${u.active ? 'Activo' : 'Inactivo'}</span></td>
             <td class="px-3 py-2 text-right space-x-2">
+              ${isAdmin && u.role === 'tecnico' ? `
+                <button onclick="toggleUserHistoryEdit('${u.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full ${u.canEditHistory ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-700'}">
+                  Histórico: ${u.canEditHistory ? 'ON' : 'OFF'}
+                </button>
+              ` : ''}
               ${isAdmin ? `
                 <button onclick="moveUser(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Subir" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30">↑</button>
                 <button onclick="moveUser(${idx}, 1)" ${idx === arr.length - 1 ? 'disabled' : ''} title="Bajar" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30">↓</button>
@@ -1845,7 +1969,10 @@
         });
         const form = document.getElementById(`form-${activeTab}`);
         const fieldNames = Array.from(form.querySelectorAll('input[name], select[name]')).map(el => el.name).filter(n => n !== 'operador');
-        const prompt = `Lee cuidadosamente esta foto de la planilla manuscrita de la estación ${activeTab} de Planta Junín (Cosayach Yodo). Extrae los valores escritos a mano y devuélvelos en JSON usando únicamente estas claves: ${fieldNames.join(', ')}.`;
+        const extraRule = activeTab === 'EB1'
+          ? ' En la tabla de temperaturas de esta hoja EB1, la primera columna (izquierda) corresponde a Estación EB1 (campos eb1_m1_* y eb1_b1_*) y la segunda columna (derecha) corresponde a Estación EB2 (campos eb1_m2_* y eb1_b2_*).'
+          : '';
+        const prompt = `Lee cuidadosamente esta foto de la planilla manuscrita de la estación ${activeTab} de Planta Junín (Cosayach Yodo).${extraRule} Extrae los valores escritos a mano y devuélvelos en JSON usando únicamente estas claves: ${fieldNames.join(', ')}.`;
 
         const resp = await fetch(getSheetsUrl(), {
           method: 'POST',
