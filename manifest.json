@@ -10,10 +10,10 @@
   "theme_color": "#6B1D2A",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%236B1D2A'/%3E%3Ctext x='96' y='118' font-family='Arial,sans-serif' font-size='78' font-weight='900' fill='%23FFFFFF' text-anchor='middle'%3EPJ%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
