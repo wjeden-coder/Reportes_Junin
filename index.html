@@ -448,10 +448,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
               <div>
                 <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Supervisor RU</label>
-                <select id="ru-supervisor" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white">
-                  <option value="Brian González">Brian González</option>
-                  <option value="Michael González">Michael González</option>
-                </select>
+                <select id="ru-supervisor" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs font-semibold bg-white"></select>
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-gray-600 mb-1">Inicio Turno (Martes)</label>
@@ -534,6 +531,7 @@
               <input id="new-user-pass" type="text" required placeholder="Clave única" class="border border-gray-300 rounded-lg px-3 py-2 text-xs" />
               <select id="new-user-role" class="border border-gray-300 rounded-lg px-3 py-2 text-xs">
                 <option value="tecnico">Técnico</option>
+                <option value="contratista">Supervisor RU (Contratista)</option>
               </select>
               <button type="submit" class="py-2 px-4 rounded-lg bg-vino hover:bg-vino-dark text-white font-bold text-xs transition">+ Agregar</button>
             </form>
@@ -554,15 +552,15 @@
           </div>
         </div>
 
-        <!-- Historial local y URL Sheets -->
+        <!-- Exportar CSV (Jefatura y Admin) / URL Sheets (Solo Admin) -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between bg-gray-50">
-            <span class="font-bold text-sm text-gray-900">URL de Google Apps Script (/exec)</span>
-            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">Exportar CSV</button>
+            <span id="sheets-card-title" class="font-bold text-sm text-gray-900">Exportar Registros a Excel / CSV</span>
+            <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Exportar CSV</button>
           </div>
-          <div class="p-4 flex flex-col sm:flex-row gap-2">
-            <input id="sheets-url-input" type="url" class="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-xs" />
-            <button onclick="saveSheetsUrl()" class="px-4 py-2 rounded-xl bg-vino text-white font-bold text-xs">Guardar URL</button>
+          <div id="admin-sheets-url-box" class="hidden p-4 flex flex-col sm:flex-row gap-2">
+            <input id="sheets-url-input" type="url" class="flex-1 border border-gray-300 rounded-xl px-3 py-2 text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button onclick="saveSheetsUrl()" class="px-4 py-2 rounded-xl bg-vino hover:bg-vino-dark text-white font-bold text-xs">Guardar URL</button>
           </div>
         </div>
       </section>
@@ -606,6 +604,7 @@
       populateSelectOptions();
       setDefaultDates();
       initRuCalendar();
+      loadRuSupervisorsSelect();
       loadUsersIntoLogin();
       checkExistingSession();
       setupEventListeners();
@@ -687,10 +686,21 @@
       getUsers().filter(u => u.active).forEach(u => {
         const opt = document.createElement('option');
         opt.value = u.id;
-        const label = u.role === 'admin' ? 'Administrador' : u.role === 'jefatura' ? 'Jefatura' : u.role === 'contratista' ? 'Contratista' : 'Técnico';
+        const label = u.role === 'admin' ? 'Administrador' : u.role === 'jefatura' ? 'Jefatura' : u.role === 'contratista' ? 'Supervisor RU' : 'Técnico';
         opt.textContent = `${u.name} (${label})`;
         select.appendChild(opt);
       });
+    }
+
+    function loadRuSupervisorsSelect() {
+      const sel = document.getElementById('ru-supervisor');
+      if (!sel) return;
+      const customSups = getUsers()
+        .filter(u => u.active && u.role === 'contratista' && u.id !== 'ru')
+        .map(u => u.name);
+      const defaults = ['Brian González', 'Michael González'];
+      const merged = Array.from(new Set([...defaults, ...customSups]));
+      sel.innerHTML = merged.map(n => `<option value="${n}">${n}</option>`).join('');
     }
 
     function checkExistingSession() {
@@ -720,18 +730,32 @@
       document.getElementById('tab-btn-jefatura').classList.toggle('hidden', !isManager);
 
       if (isManager) {
+        const isAdmin = currentUser.role === 'admin';
         const roleSelect = document.getElementById('new-user-role');
-        roleSelect.innerHTML = currentUser.role === 'admin'
-          ? '<option value="tecnico">Técnico</option><option value="jefatura">Jefe de Turno</option><option value="contratista">Contratista</option>'
-          : '<option value="tecnico">Técnico</option>';
+        roleSelect.innerHTML = isAdmin
+          ? '<option value="tecnico">Técnico</option><option value="jefatura">Jefe de Turno</option><option value="contratista">Supervisor RU (Contratista)</option>'
+          : '<option value="tecnico">Técnico</option><option value="contratista">Supervisor RU (Contratista)</option>';
+
         document.getElementById('role-hierarchy-hint').textContent =
-          currentUser.role === 'admin' ? 'Nivel Admin: control total' : 'Nivel Jefe de Turno: solo técnicos';
-        document.getElementById('sheets-url-input').value = getSheetsUrl();
+          isAdmin ? 'Nivel Admin: control total' : 'Nivel Jefe de Turno: técnicos y supervisores RU';
+
+        const urlBox = document.getElementById('admin-sheets-url-box');
+        const cardTitle = document.getElementById('sheets-card-title');
+        if (isAdmin) {
+          urlBox.classList.remove('hidden');
+          cardTitle.textContent = 'URL de Google Apps Script (/exec)';
+          document.getElementById('sheets-url-input').value = getSheetsUrl();
+        } else {
+          urlBox.classList.add('hidden');
+          cardTitle.textContent = 'Exportar Registros a Excel / CSV';
+        }
+
         const now = new Date();
         document.getElementById('matrix-month').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         renderUsersTable();
         loadRemoteSummary();
       }
+      loadRuSupervisorsSelect();
 
       switchTab(isRU ? 'RU' : 'EB0');
       lucide.createIcons();
@@ -793,7 +817,6 @@
       lucide.createIcons();
     }
 
-    // Cálculo de progreso 0% - 100%
     function calculateFormProgress(form) {
       const fields = Array.from(form.querySelectorAll('input[name], select[name]')).filter(el => el.name !== 'operador' && el.name !== 'fecha' && el.name !== 'turno');
       if (!fields.length) return 0;
@@ -810,17 +833,16 @@
       document.getElementById('progress-pct-text').textContent = pct + '%';
     }
 
-    // URL Sheets
     function getSheetsUrl() {
       return (localStorage.getItem(STORAGE_KEYS.sheetsUrl) || DEFAULT_SHEETS_URL || '').trim();
     }
     function saveSheetsUrl() {
+      if (!currentUser || currentUser.role !== 'admin') return;
       const val = document.getElementById('sheets-url-input').value.trim();
       localStorage.setItem(STORAGE_KEYS.sheetsUrl, val);
       showToast('URL de Google Sheets guardada.', 'success');
     }
 
-    // Cola Offline
     function getPendingQueue() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.pendingQueue)) || []; } catch { return []; }
     }
@@ -905,6 +927,7 @@
         document.getElementById('add-user-form').reset();
         renderUsersTable();
         loadUsersIntoLogin();
+        loadRuSupervisorsSelect();
         showToast(`Usuario ${name} agregado.`, 'success');
       });
     }
@@ -958,7 +981,6 @@
       renderComplianceMatrix();
     }
 
-    // Módulo RU (Martes a Lunes)
     function initRuCalendar() {
       const container = document.getElementById('ru-days-container');
       container.innerHTML = RU_DAYS.map((dia, idx) => `
@@ -1048,7 +1070,6 @@
       }
     }
 
-    // Resumen remoto y matriz de cumplimiento
     async function loadRemoteSummary() {
       const url = getSheetsUrl();
       const month = document.getElementById('matrix-month').value;
@@ -1103,18 +1124,20 @@
       table.innerHTML = html;
     }
 
-    // Gestión de usuarios con jerarquía estricta
     function renderUsersTable() {
       const tbody = document.getElementById('users-tbody');
       if (!tbody) return;
       const isAdmin = currentUser && currentUser.role === 'admin';
+      const isJefe = currentUser && currentUser.role === 'jefatura';
       tbody.innerHTML = getUsers().map(u => {
-        const canEdit = isAdmin || (currentUser.role === 'jefatura' && u.role === 'tecnico');
-        const canDelete = isAdmin ? u.id !== 'admin' : (currentUser.role === 'jefatura' && u.role === 'tecnico' && !u.fixed);
+        const canEdit = isAdmin || (isJefe && (u.role === 'tecnico' || u.role === 'contratista'));
+        const canDelete = isAdmin
+          ? u.id !== 'admin'
+          : (isJefe && (u.role === 'tecnico' || u.role === 'contratista') && !u.fixed);
         return `
           <tr>
             <td class="px-3 py-2 font-semibold">${u.name} ${u.fixed ? '<span class="text-[9px] px-1 rounded bg-gray-200 text-gray-700 ml-1">FIJO</span>' : ''}</td>
-            <td class="px-3 py-2 uppercase text-[10px]">${u.role}</td>
+            <td class="px-3 py-2 uppercase text-[10px]">${u.role === 'contratista' ? 'SUPERVISOR RU' : u.role}</td>
             <td class="px-3 py-2 font-mono text-gray-600">${canEdit ? u.pass : '••••••'}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${u.active ? 'Activo' : 'Inactivo'}</span></td>
             <td class="px-3 py-2 text-right space-x-2">
@@ -1150,6 +1173,7 @@
       saveUsers(users.filter(u => u.id !== id));
       renderUsersTable();
       loadUsersIntoLogin();
+      loadRuSupervisorsSelect();
       showToast(`Usuario ${target.name} eliminado.`, 'info');
     }
 
@@ -1168,7 +1192,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Escáner IA
     function openScannerModal() {
       if (activeTab === 'JEFATURA' || activeTab === 'RU') {
         showToast('Selecciona EB0, EB1 o EB2 antes de escanear una hoja.', 'warning');
