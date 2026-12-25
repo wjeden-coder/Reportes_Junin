@@ -1,4 +1,4 @@
-const CACHE_NAME = 'planta-junin-rondas-v1';
+const CACHE_NAME = 'planta-junin-rondas-v2';
 const ASSETS = [
   './',
   './index.html',
